@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{% block admin_title %}Admin{% endblock %}</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/bootstrap4/bootstrap.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='plugins/font-awesome-4.7.0/css/font-awesome.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/admin.css') }}">
+    {% block admin_extra_css %}{% endblock %}
+</head>
+<body class="admin-body admin-body-light">
+<div class="admin-shell">
+    <aside class="sidebar sidebar-light">
+        <h3 class="mb-4">Wish Admin</h3>
+        <a class="{% if admin_section == 'dashboard' %}active{% endif %}" href="{{ url_for('main.admin_dashboard') }}">Dashboard</a>
+        <a class="{% if admin_section == 'products' %}active{% endif %}" href="{{ url_for('main.admin_products') }}">Products</a>
+        <a class="{% if admin_section == 'users' %}active{% endif %}" href="{{ url_for('main.admin_users') }}">Users</a>
+    </aside>
+    <main class="admin-content">
+        {% block admin_content %}{% endblock %}
+    </main>
+</div>
+<script src="{{ url_for('static', filename='js/jquery-3.2.1.min.js') }}"></script>
+<script src="{{ url_for('static', filename='styles/bootstrap4/popper.js') }}"></script>
+<script src="{{ url_for('static', filename='styles/bootstrap4/bootstrap.min.js') }}"></script>
+{% block admin_extra_js %}{% endblock %}
+</body>
+</html>

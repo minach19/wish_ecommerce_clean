@@ -1,0 +1,223 @@
+.login_container {
+    min-height: 100vh;
+    background: #f9f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 140px 20px 60px;
+}
+
+.login_box {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+    width: 100%;
+    max-width: 460px;
+}
+
+.login_header {
+    background: #937c6f;
+    color: #fff;
+    padding: 35px 40px 30px;
+    text-align: center;
+}
+
+.login_header h2 {
+    font-family: 'Lucida', serif;
+    font-size: 36px;
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+.login_header .subtitle {
+    font-size: 15px;
+    opacity: 0.9;
+    margin-top: 8px;
+}
+
+.login_form {
+    padding: 40px 45px 35px;
+}
+
+.form_group {
+    margin-bottom: 28px;
+    position: relative;
+}
+
+.form_group input {
+    width: 100%;
+    height: 52px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 0 18px;
+    font-size: 15px;
+    background: #fff;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.form_group input:focus {
+    border-color: #937c6f;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(147, 124, 111, 0.15);
+}
+
+.form_group label {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    color: #999;
+    font-size: 14px;
+    transition: all 0.25s ease;
+    pointer-events: none;
+    background: transparent;
+}
+
+.form_group input:focus + label,
+.form_group input:not(:placeholder-shown) + label {
+    top: -10px;
+    left: 16px;
+    font-size: 12px;
+    color: #937c6f;
+    background: #fff;
+    padding: 0 6px;
+}
+
+.remember_forgot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0 35px;
+    font-size: 13px;
+}
+
+.remember label {
+    color: #555;
+    margin-left: 8px;
+    cursor: pointer;
+}
+
+.remember input {
+    margin: 0;
+}
+
+.forgot a {
+    color: #937c6f;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.forgot a:hover {
+    text-decoration: underline;
+}
+
+.login_btn {
+    width: 100%;
+    height: 52px;
+    background: #937c6f;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.login_btn:hover {
+    background: #7a665c;
+    transform: translateY(-2px);
+}
+
+.login_footer {
+    text-align: center;
+    padding: 0 45px 35px;
+    color: #777;
+    font-size: 14px;
+}
+
+.login_footer a {
+    color: #937c6f;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login_footer a:hover {
+    text-decoration: underline;
+}
+
+.oauth_login {
+    padding: 0 45px 35px;
+    text-align: center;
+}
+
+.separator {
+    position: relative;
+    margin: 25px 0;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #999;
+}
+
+.separator::before,
+.separator::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 40%;
+    height: 1px;
+    background: #e0e0e0;
+}
+
+.separator::before {
+    left: 0;
+}
+
+.separator::after {
+    right: 0;
+}
+
+.separator span {
+    background: #fff;
+    padding: 0 10px;
+}
+
+.google_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 48px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    color: #555;
+    font-weight: 600;
+    text-decoration: none;
+    transition: box-shadow 0.2s ease;
+    background: #fff;
+}
+
+.google_btn img {
+    width: 20px;
+    height: 20px;
+}
+
+.google_btn:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 575.98px) {
+    .login_form,
+    .login_footer,
+    .oauth_login {
+        padding-left: 25px;
+        padding-right: 25px;
+    }
+    .login_header {
+        padding: 30px;
+    }
+}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Wish | Profile{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/profile.css') }}">
+{% endblock %}
+{% block content %}
+<section class="profile_page">
+    <div class="profile_header_card">
+        <div class="profile_header_main">
+            <div class="profile_avatar_badge">{{ current_user.username[:1].upper() }}</div>
+            <div>
+                <div class="profile_eyebrow">Account center</div>
+                <h1>Personal information</h1>
+                <p>Manage your details and review your latest orders in one place.</p>
+            </div>
+        </div>
+        <div class="profile_header_actions">
+            <div class="profile_identity_meta">
+                <strong>{{ current_user.username }}</strong>
+                <span>{{ current_user.email }}</span>
+            </div>
+            <a class="profile_logout" href="{{ url_for('main.logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="profile_grid">
+        <article class="profile_card">
+            <div class="profile_section_title">
+                <h2>Edit profile</h2>
+                <span>Update your personal details</span>
+            </div>
+            <form action="{{ url_for('main.update_profile') }}" method="post" class="profile_form">
+                <label for="username">Full name</label>
+                <input type="text" id="username" name="username" value="{{ form_data.username }}" required>
+
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" value="{{ form_data.email }}" required>
+
+                <div class="profile_stats">
+                    <div class="profile_stat_box">
+                        <span>Orders saved</span>
+                        <strong>{{ history|length }}</strong>
+                    </div>
+                </div>
+
+                <button type="submit" class="profile_save">Save changes</button>
+            </form>
+        </article>
+
+        <article class="profile_card profile_history">
+            <div class="profile_card_header">
+                <h2>Purchase history</h2>
+                <span>{{ history|length }} item{{ '' if history|length == 1 else 's' }}</span>
+            </div>
+            {% if history %}
+            <div class="history_table">
+                <div class="history_head">
+                    <span>Product</span>
+                    <span>Date</span>
+                    <span>Status</span>
+                    <span>Total</span>
+                </div>
+                {% for entry in history %}
+                <div class="history_row">
+                    <div>
+                        <strong>{{ entry.product_name }}</strong>
+                        <small>Qty {{ entry.quantity }} x ${{ '%.2f' % entry.unit_price }}</small>
+                    </div>
+                    <span>{{ entry.purchased_at.strftime('%d %b %Y') }}</span>
+                    <span class="history_status">{{ entry.status }}</span>
+                    <strong>${{ '%.2f' % entry.total_price }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="profile_empty">No purchases yet. Your completed orders will appear here.</p>
+            {% endif %}
+        </article>
+    </div>
+</section>
+{% endblock %}

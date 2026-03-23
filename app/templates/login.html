@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Wish | Login{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/login.css') }}">
+{% endblock %}
+{% block content %}
+<div class="login_container">
+    <div class="login_box">
+        <div class="login_header">
+            <h2>Sign in</h2>
+            <div class="subtitle">Access your Wish account</div>
+        </div>
+        <form class="login_form" action="{{ url_for('main.login') }}" method="post">
+            <div class="form_group">
+                <input type="email" id="email" name="email" placeholder=" " required>
+                <label for="email">Email address</label>
+            </div>
+            <div class="form_group">
+                <input type="password" id="password" name="password" placeholder=" " required>
+                <label for="password">Password</label>
+            </div>
+            <div class="remember_forgot">
+                <div class="remember">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember me</label>
+                </div>
+                <div class="forgot">
+                    <a href="{{ url_for('main.forgot_password') }}">Forgot password?</a>
+                </div>
+            </div>
+            <button type="submit" class="login_btn">Sign in</button>
+        </form>
+        <div class="oauth_login">
+            <div class="separator"><span>or</span></div>
+            <a class="google_btn" href="{{ url_for('main.google_login') }}" {% if not google_oauth_enabled %}aria-disabled="true" title="Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable Google sign in"{% endif %}>
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+                Sign in with Google
+            </a>
+            {% if not google_oauth_enabled %}
+            <div class="subtitle mt-3">Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` to enable Google.</div>
+            {% endif %}
+        </div>
+        <div class="login_footer">
+            New to Wish? <a href="{{ url_for('main.register') }}">Create an account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

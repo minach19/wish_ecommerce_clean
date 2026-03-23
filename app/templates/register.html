@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Wish | Create account{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/register.css') }}">
+{% endblock %}
+{% block content %}
+<div class="register-container">
+    <div class="register-shell">
+        <div class="register-card">
+            <div class="register-header text-center">
+                <div class="section_subtitle text-uppercase">join wish</div>
+                <h1>Create your account</h1>
+                <p>Centralize your orders, track deliveries, and unlock early access drops curated for you.</p>
+            </div>
+            <form action="{{ url_for('main.register') }}" method="post" class="register-form">
+                <label for="full_name">Full name</label>
+                <input type="text" id="full_name" name="full_name" placeholder="Jane Cooper" required>
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+                <label for="confirm_password">Confirm password</label>
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat your password" required>
+                <div class="terms">
+                    <label>
+                        <input type="checkbox" name="terms" required>
+                        <span>I agree with the <a href="#">terms &amp; privacy policy</a></span>
+                    </label>
+                </div>
+                <button type="submit" class="button button-primary w-100">Create account</button>
+            </form>
+            <div class="oauth_login mt-4">
+                <div class="separator"><span>or</span></div>
+                <a class="google_btn" href="{{ url_for('main.google_login') }}" {% if not google_oauth_enabled %}aria-disabled="true" title="Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable Google sign up"{% endif %}>
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+                    Sign up with Google
+                </a>
+                {% if not google_oauth_enabled %}
+                <p class="text-muted mt-3 mb-0">Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` to enable Google.</p>
+                {% endif %}
+            </div>
+            <div class="already-member text-center">
+                Already have an account?
+                <a href="{{ url_for('main.login') }}">Sign in</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

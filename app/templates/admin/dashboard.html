@@ -1,0 +1,237 @@
+{% extends "admin/base.html" %}
+{% set admin_section = "dashboard" %}
+{% block admin_title %}Admin | Dashboard{% endblock %}
+{% block admin_content %}
+{% set quick = quick_links or {
+    'add_product': url_for('main.admin_add_product'),
+    'edit_featured': url_for('main.admin_edit_product', product_id=1),
+    'products': url_for('main.admin_products'),
+    'users': url_for('main.admin_users')
+} %}
+{% set order_statuses = [
+    'Awaiting Shipment',
+    'Confirmed',
+    'Processing',
+    'Shipped',
+    'In Transit',
+    'Out for Delivery',
+    'Delivered'
+] %}
+<div class="page-header">
+    <div>
+        <h2 class="mb-0">Dashboard</h2>
+        <small class="text-muted">Store-wide performance overview</small>
+    </div>
+    <div class="d-flex align-items-center">
+        <a class="btn btn-primary mr-3" href="{{ quick.products }}">Manage products</a>
+        <a class="btn btn-outline logout-btn" href="{{ url_for('main.logout') }}">Logout</a>
+    </div>
+</div>
+<div class="row mb-4">
+    <div class="col-xl-4 col-md-6 mb-4">
+        <a class="action-card" href="{{ quick.add_product }}">
+            <div class="action-icon text-primary"><i class="fa fa-plus"></i></div>
+            <div>
+                <div class="action-title">Add new product</div>
+                <div class="action-text">Create inventory entries without leaving the dashboard.</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-xl-4 col-md-6 mb-4">
+        <a class="action-card" href="{{ quick.edit_featured }}">
+            <div class="action-icon text-warning"><i class="fa fa-pencil"></i></div>
+            <div>
+                <div class="action-title">Edit featured item</div>
+                <div class="action-text">Jump straight to the latest hero product and tweak details.</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-xl-4 col-md-6 mb-4">
+        <a class="action-card" href="{{ quick.users }}">
+            <div class="action-icon text-success"><i class="fa fa-users"></i></div>
+            <div>
+                <div class="action-title">Manage users</div>
+                <div class="action-text">Promote admins and keep customer accounts under control.</div>
+            </div>
+        </a>
+    </div>
+</div>
+<div class="row mb-4">
+    {% set dashboard_metrics = metrics or [
+        {'label': 'Active products', 'value': 128, 'trend': '+4% MoM'},
+        {'label': 'Orders today', 'value': 32, 'trend': '+12% vs yesterday'},
+        {'label': 'Revenue', 'value': '$4,680', 'trend': '+8% this week'},
+        {'label': 'Returning customers', 'value': 512, 'trend': '+3% quarterly'}
+    ] %}
+    {% for metric in dashboard_metrics %}
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="metric-card">
+            <h6>{{ metric.label }}</h6>
+            <div class="metric-value">{{ metric.value }}</div>
+            <div class="metric-trend">{{ metric.trend }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div id="orders" class="card admin-panel border-0">
+    <div class="card-body p-0">
+        <div class="orders-toolbar">
+            <div class="orders-toolbar-copy">
+                <h5 class="mb-1">Latest orders</h5>
+                <small>Search and sort recent orders without leaving the dashboard.</small>
+            </div>
+            <div class="orders-toolbar-controls">
+                <div class="orders-control-group">
+                    <label for="admin-order-search">Search</label>
+                    <div class="orders-search-wrap">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input
+                            type="search"
+                            id="admin-order-search"
+                            class="form-control"
+                            placeholder="Order, customer, product..."
+                        >
+                    </div>
+                </div>
+                <div class="orders-control-group orders-sort-group">
+                    <label for="admin-order-sort">Sort by</label>
+                    <select id="admin-order-sort" class="custom-select">
+                        <option value="date_desc">Newest first</option>
+                        <option value="date_asc">Oldest first</option>
+                        <option value="total_desc">Highest total</option>
+                        <option value="total_asc">Lowest total</option>
+                        <option value="customer_asc">Customer A-Z</option>
+                        <option value="status_asc">Status A-Z</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Update</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-orders-body">
+                    {% set latest_orders = orders or [] %}
+                    {% for order in latest_orders %}
+                    <tr
+                        data-order-id="{{ order.id }}"
+                        data-customer="{{ order.client|lower }}"
+                        data-product="{{ order.product|lower }}"
+                        data-status="{{ order.status|lower }}"
+                        data-date="{{ order.date }}"
+                        data-total="{{ order.total|replace('$', '') }}"
+                    >
+                        <td>{{ order.id }}</td>
+                        <td>{{ order.client }}</td>
+                        <td>{{ order.product }}</td>
+                        <td>{{ order.total }}</td>
+                        <td>
+                            {% set status = order.status.lower() %}
+                            <span class="status-pill {{ 'success' if 'delivered' in status or 'shipped' in status else 'pending' }}">{{ order.status }}</span>
+                        </td>
+                        <td>
+                            <form action="{{ url_for('main.admin_update_order_status', order_id=order.order_id) }}" method="post" class="d-flex align-items-center">
+                                <select name="status" class="custom-select custom-select-sm mr-2">
+                                    {% for status_option in order_statuses %}
+                                    <option value="{{ status_option }}" {% if status_option == order.status %}selected{% endif %}>{{ status_option }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                            </form>
+                        </td>
+                        <td>{{ order.date }}</td>
+                    </tr>
+                    {% else %}
+                    <tr id="admin-orders-empty-row">
+                        <td colspan="7" class="text-center py-4">No orders found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block admin_extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var searchInput = document.getElementById('admin-order-search');
+    var sortSelect = document.getElementById('admin-order-sort');
+    var tbody = document.getElementById('admin-orders-body');
+
+    if (!searchInput || !sortSelect || !tbody) {
+        return;
+    }
+
+    var rows = Array.from(tbody.querySelectorAll('tr')).filter(function (row) {
+        return !row.id;
+    });
+
+    function normalizeDate(value) {
+        var parsed = Date.parse(value);
+        return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function normalizeTotal(value) {
+        var parsed = parseFloat(value);
+        return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function applyFilters() {
+        var query = searchInput.value.trim().toLowerCase();
+        var visibleRows = rows.filter(function (row) {
+            var haystack = [
+                row.dataset.orderId,
+                row.dataset.customer,
+                row.dataset.product,
+                row.dataset.status,
+                row.dataset.date
+            ].join(' ').toLowerCase();
+            var matches = !query || haystack.indexOf(query) !== -1;
+            row.style.display = matches ? '' : 'none';
+            return matches;
+        });
+
+        var sortMode = sortSelect.value;
+        visibleRows.sort(function (a, b) {
+            if (sortMode === 'date_asc') {
+                return normalizeDate(a.dataset.date) - normalizeDate(b.dataset.date);
+            }
+            if (sortMode === 'date_desc') {
+                return normalizeDate(b.dataset.date) - normalizeDate(a.dataset.date);
+            }
+            if (sortMode === 'total_asc') {
+                return normalizeTotal(a.dataset.total) - normalizeTotal(b.dataset.total);
+            }
+            if (sortMode === 'total_desc') {
+                return normalizeTotal(b.dataset.total) - normalizeTotal(a.dataset.total);
+            }
+            if (sortMode === 'customer_asc') {
+                return a.dataset.customer.localeCompare(b.dataset.customer);
+            }
+            if (sortMode === 'status_asc') {
+                return a.dataset.status.localeCompare(b.dataset.status);
+            }
+            return 0;
+        });
+
+        visibleRows.forEach(function (row) {
+            tbody.appendChild(row);
+        });
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    sortSelect.addEventListener('change', applyFilters);
+    applyFilters();
+});
+</script>
+{% endblock %}

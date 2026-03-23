@@ -1,0 +1,314 @@
+{% set gallery = product_images|default([
+    url_for('static', filename='images/product_image_1.jpg'),
+    url_for('static', filename='images/product_image_2.jpg'),
+    url_for('static', filename='images/product_image_4.jpg')
+], true) %}
+{% set hero_image = product.hero_image if product and product.hero_image else url_for('static', filename='images/product.jpg') %}
+{% set reviews = product_reviews|default([
+    {
+        'name': 'Maria Smith',
+        'date': 'Nov 29, 2017',
+        'rating': 4,
+        'avatar': url_for('static', filename='images/review_1.jpg'),
+        'text': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla quis quam ipsum.'
+    },
+    {
+        'name': 'Jane Cooper',
+        'date': 'Nov 30, 2017',
+        'rating': 4,
+        'avatar': url_for('static', filename='images/review_2.jpg'),
+        'text': 'Pellentesque consequat tellus non tortor tempus, id egestas elit iaculis.'
+    }
+], true) %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ product.name if product else 'Product' }}</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Wish shop project">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/bootstrap4/bootstrap.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='plugins/font-awesome-4.7.0/css/font-awesome.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/product.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/product_responsive.css') }}">
+</head>
+<body>
+
+<div class="super_container">
+    <header class="header">
+        <div class="header_inner d-flex flex-row align-items-center justify-content-start">
+            <div class="logo"><a href="{{ url_for('main.home') }}">Wish</a></div>
+            <nav class="main_nav">
+                <ul>
+                    <li><a href="{{ url_for('main.home') }}">home</a></li>
+                    <li><a href="{{ url_for('main.categories') }}">clothes</a></li>
+                    <li><a href="{{ url_for('main.categories') }}">accessories</a></li>
+                    <li><a href="{{ url_for('main.categories') }}">lingerie</a></li>
+                    <li><a href="{{ url_for('main.contact') }}">contact</a></li>
+                </ul>
+            </nav>
+            <div class="header_content ml-auto">
+                <div class="search header_search">
+                    <form action="#">
+                        <input type="search" class="search_input" required>
+                        <button type="submit" id="search_button" class="search_button"><img src="{{ url_for('static', filename='images/magnifying-glass.svg') }}" alt="search"></button>
+                    </form>
+                </div>
+                <div class="shopping">
+                    <a href="{{ url_for('main.cart') }}">
+                        <div class="cart">
+                            <img src="{{ url_for('static', filename='images/shopping-bag.svg') }}" alt="cart">
+                            <div class="cart_num_container">
+                                <div class="cart_num_inner"><div class="cart_num">1</div></div>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#">
+                        <div class="star">
+                            <img src="{{ url_for('static', filename='images/star.svg') }}" alt="favorites">
+                            <div class="star_num_container"><div class="star_num_inner"><div class="star_num">0</div></div></div>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('main.profile') if current_user else url_for('main.login') }}">
+                        <div class="avatar"><img src="{{ url_for('static', filename='images/avatar.svg') }}" alt="profile"></div>
+                    </a>
+                </div>
+            </div>
+            <div class="burger_container d-flex flex-column align-items-center justify-content-around menu_mm"><div></div><div></div><div></div></div>
+        </div>
+    </header>
+
+    <div class="menu d-flex flex-column align-items-end justify-content-start text-right menu_mm trans_400">
+        <div class="menu_close_container"><div class="menu_close"><div></div><div></div></div></div>
+        <div class="logo menu_mm"><a href="{{ url_for('main.home') }}">Wish</a></div>
+        <div class="search">
+            <form action="#">
+                <input type="search" class="search_input menu_mm" required>
+                <button type="submit" id="search_button_menu" class="search_button menu_mm"><img class="menu_mm" src="{{ url_for('static', filename='images/magnifying-glass.svg') }}" alt="search"></button>
+            </form>
+        </div>
+        <nav class="menu_nav">
+            <ul class="menu_mm">
+                <li class="menu_mm"><a href="{{ url_for('main.home') }}">home</a></li>
+                <li class="menu_mm"><a href="{{ url_for('main.categories') }}">clothes</a></li>
+                <li class="menu_mm"><a href="{{ url_for('main.contact') }}">contact</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <div class="home">
+        <div class="home_background parallax-window" data-parallax="scroll" data-image-src="{{ hero_image }}" data-speed="0.8"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <div class="home_container">
+                        <div class="home_content">
+                            <div class="home_title">{{ product.category.name if product and product.category else 'Woman' }}</div>
+                            <div class="breadcrumbs">
+                                <ul>
+                                    <li><a href="{{ url_for('main.home') }}">Home</a></li>
+                                    <li>{{ product.category.name if product and product.category else 'Woman' }}</li>
+                                    <li>{{ product.subcategory if product and product.subcategory else 'Swimsuits' }}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="product">
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <div class="current_page">
+                        <ul>
+                            <li><a href="{{ url_for('main.categories') }}">{{ product.category.name if product and product.category else "Woman's Fashion" }}</a></li>
+                            <li><a href="{{ url_for('main.categories') }}">{{ product.subcategory if product and product.subcategory else 'Swimsuits' }}</a></li>
+                            <li>{{ product.name if product else '2 Piece Swimsuit' }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="row product_row">
+                <div class="col-lg-7">
+                    <div class="product_image">
+                        <div class="product_image_large"><img src="{{ gallery[0] }}" alt="{{ product.name if product else 'Product image' }}"></div>
+                        <div class="product_image_thumbnails d-flex flex-row align-items-start justify-content-start">
+                            {% for image in gallery %}
+                            <div class="product_image_thumbnail" style="background-image:url({{ image }})" data-image="{{ image }}"></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="product_content">
+                        <div class="product_name">{{ product.name if product else '2 Piece Swimsuit' }}</div>
+                        <div class="product_price">${{ '%.2f'|format(product.price) if product and product.price else '35.00' }}</div>
+                        <div class="rating rating_4" data-rating="{{ product.rating if product and product.rating else 4 }}">
+                            {% for _ in range(5) %}
+                            <i class="fa fa-star{% if product and product.rating and loop.index > product.rating %}-o{% endif %}"></i>
+                            {% endfor %}
+                        </div>
+                        <div class="in_stock_container">
+                            <div class="in_stock {{ 'in_stock_true' if not product or product.in_stock else 'in_stock_false' }}"></div>
+                            <span>{{ 'in stock' if not product or product.in_stock else 'out of stock' }}</span>
+                        </div>
+                        <div class="product_text">
+                            <p>{{ product.description if product and product.description else 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla quis quam ipsum. Pellentesque consequat tellus non tortor tempus.' }}</p>
+                        </div>
+                        <div class="product_quantity_container">
+                            <span>Quantity</span>
+                            <div class="product_quantity clearfix">
+                                <input id="quantity_input" type="text" pattern="[0-9]*" value="1">
+                                <div class="quantity_buttons">
+                                    <div id="quantity_inc_button" class="quantity_inc quantity_control"><i class="fa fa-caret-up" aria-hidden="true"></i></div>
+                                    <div id="quantity_dec_button" class="quantity_dec quantity_control"><i class="fa fa-caret-down" aria-hidden="true"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product_size_container">
+                            <span>Size</span>
+                            <div class="product_size">
+                                <ul class="d-flex flex-row align-items-start justify-content-start">
+                                    {% set sizes = product.available_sizes if product and product.available_sizes else ['XS', 'S', 'M', 'L', 'XL'] %}
+                                    {% for size in sizes %}
+                                    <li>
+                                        <input type="radio" id="size_{{ loop.index }}" name="product_radio" class="regular_radio" {% if loop.first %}checked{% endif %}>
+                                        <label for="size_{{ loop.index }}">{{ size }}</label>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="cart_button">
+                                <button
+                                    class="cart_icon_button js-add-to-cart"
+                                    data-product-id="{{ product.id }}"
+                                    {% if not product.in_stock %}disabled{% endif %}
+                                    aria-label="{{ 'Ajouter au panier' if product.in_stock else 'Produit indisponible' }}"
+                                >
+                                    <i class="fa {{ 'fa-shopping-bag' if product.in_stock else 'fa-ban' }}" aria-hidden="true"></i>
+                                    <span class="sr-only">{{ 'Ajouter au panier' if product.in_stock else 'Produit indisponible' }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="reviews">
+                        <div class="reviews_title">reviews</div>
+                        <div class="reviews_container">
+                            <ul>
+                                {% for review in reviews %}
+                                <li class="review clearfix">
+                                    <div class="review_image"><img src="{{ review.avatar }}" alt="{{ review.name }} avatar"></div>
+                                    <div class="review_content">
+                                        <div class="review_name"><a href="#">{{ review.name }}</a></div>
+                                        <div class="review_date">{{ review.date }}</div>
+                                        <div class="rating rating_4 review_rating" data-rating="{{ review.rating }}">
+                                            {% for _ in range(5) %}
+                                            <i class="fa fa-star{% if loop.index > review.rating %}-o{% endif %}"></i>
+                                            {% endfor %}
+                                        </div>
+                                        <div class="review_text"><p>{{ review.text }}</p></div>
+                                    </div>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="review_form_container">
+                        <div class="review_form_title">leave a review</div>
+                        <div class="review_form_content">
+                            <form action="#" id="review_form" class="review_form">
+                                <div class="d-flex flex-md-row flex-column align-items-start justify-content-between">
+                                    <input type="text" class="review_form_input" placeholder="Name" required>
+                                    <input type="email" class="review_form_input" placeholder="E-mail" required>
+                                    <input type="text" class="review_form_input" placeholder="Subject">
+                                </div>
+                                <textarea class="review_form_text" name="review_form_text" placeholder="Message"></textarea>
+                                <button type="submit" class="review_form_button">leave a review</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="newsletter">
+        <div class="newsletter_content">
+            <div class="newsletter_image" style="background-image:url({{ url_for('static', filename='images/newsletter.jpg') }})"></div>
+            <div class="container">
+                <div class="row">
+                    <div class="col">
+                        <div class="section_title_container text-center">
+                            <div class="section_subtitle">only the best</div>
+                            <div class="section_title">subscribe for a 20% discount</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row newsletter_container">
+                    <div class="col-lg-10 offset-lg-1">
+                        <div class="newsletter_form_container">
+                            <form action="#">
+                                <input type="email" class="newsletter_input" required placeholder="E-mail here">
+                                <button type="submit" class="newsletter_button">subscribe</button>
+                            </form>
+                        </div>
+                        <div class="newsletter_text">Integer ut imperdiet erat. Quisque ultricies lectus tellus, eu tristique magna pharetra nec. Fusce vel lorem libero.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col text-center">
+                    <div class="footer_logo"><a href="{{ url_for('main.home') }}">Wish</a></div>
+                    <nav class="footer_nav">
+                        <ul>
+                            <li><a href="{{ url_for('main.home') }}">home</a></li>
+                            <li><a href="{{ url_for('main.categories') }}">clothes</a></li>
+                            <li><a href="{{ url_for('main.categories') }}">accessories</a></li>
+                            <li><a href="{{ url_for('main.categories') }}">lingerie</a></li>
+                            <li><a href="{{ url_for('main.contact') }}">contact</a></li>
+                        </ul>
+                    </nav>
+                    <div class="footer_social">
+                        <ul>
+                            <li><a href="#"><i class="fa fa-pinterest" aria-hidden="true"></i></a></li>
+                            <li><a href="#"><i class="fa fa-linkedin" aria-hidden="true"></i></a></li>
+                            <li><a href="#"><i class="fa fa-instagram" aria-hidden="true"></i></a></li>
+                            <li><a href="#"><i class="fa fa-reddit-alien" aria-hidden="true"></i></a></li>
+                            <li><a href="#"><i class="fa fa-twitter" aria-hidden="true"></i></a></li>
+                        </ul>
+                    </div>
+                    <div class="copyright">Copyright &copy; {{ current_year }} All rights reserved | Template remixed from <a href="https://colorlib.com" target="_blank" rel="noopener noreferrer">Colorlib</a></div>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script src="{{ url_for('static', filename='js/jquery-3.2.1.min.js') }}"></script>
+<script src="{{ url_for('static', filename='styles/bootstrap4/popper.js') }}"></script>
+<script src="{{ url_for('static', filename='styles/bootstrap4/bootstrap.min.js') }}"></script>
+<script src="{{ url_for('static', filename='plugins/easing/easing.js') }}"></script>
+<script src="{{ url_for('static', filename='plugins/parallax-js-master/parallax.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/custom.js') }}"></script>
+<script src="{{ url_for('static', filename='js/product_custom.js') }}"></script>
+</body>
+</html>

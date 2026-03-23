@@ -1,0 +1,139 @@
+{% extends "admin/base.html" %}
+{% set admin_section = "products" %}
+{% block admin_title %}Admin | Edit Product{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Edit product</h2>
+        <small class="text-muted">Update merchandising info and inventory</small>
+    </div>
+    <div class="d-flex align-items-center">
+        <span class="badge-status mr-3">{{ 'In stock' if product.stock > 0 else 'Out of stock' }}</span>
+        <a class="btn btn-outline logout-btn" href="{{ url_for('main.logout') }}">Logout</a>
+    </div>
+</div>
+<div class="card admin-panel p-4 mb-4">
+    <form class="admin-form" action="{{ url_for('main.admin_edit_product', product_id=product.id) }}" method="post" enctype="multipart/form-data">
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="name">Name</label>
+                <input type="text" class="form-control" id="name" name="name" value="{{ product.name }}">
+                <small class="text-muted d-block mt-2">Maximum 35 characters.</small>
+            </div>
+            <div class="form-group col-md-3">
+                <label for="image_file">Replace image</label>
+                <input type="file" class="form-control-file" id="image_file" name="image_file" accept=".png,.jpg,.jpeg,.gif,.webp">
+                <small class="text-muted d-block mt-2">Leave empty to keep the current image.</small>
+            </div>
+            <div class="form-group col-md-3">
+                <label for="price">Price ($)</label>
+                <input type="number" class="form-control" id="price" name="price" value="{{ '%.2f' % product.price }}" step="0.01">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label for="product_id">Product ID</label>
+                <input type="text" class="form-control" id="product_id" value="{{ product.id }}" disabled>
+            </div>
+            <div class="form-group col-md-4">
+                <label for="stock">Stock</label>
+                <input type="number" class="form-control" id="stock" name="stock" value="{{ product.stock }}">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="status">Status</label>
+                <input type="text" class="form-control" id="status" value="{{ 'Published' if product.stock > 0 else 'Out of stock' }}" disabled>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="5">{{ product.description or '' }}</textarea>
+            <small class="text-muted d-block mt-2">Maximum 250 characters.</small>
+        </div>
+        <div class="d-flex justify-content-end">
+            <a class="btn btn-outline-secondary mr-3" href="{{ url_for('main.admin_products') }}">Back to products</a>
+            <button type="submit" class="btn btn-success">Save changes</button>
+        </div>
+    </form>
+</div>
+<div class="card admin-panel p-4">
+    <div class="d-md-flex align-items-center">
+        <div class="img-thumb mr-md-4 mb-3 mb-md-0">
+            <img src="{{ url_for('static', filename=product.image or 'images/product_2.jpg') }}" alt="preview">
+            <div class="small text-muted mt-2">Primary image</div>
+        </div>
+        <div class="flex-fill">
+            <label>Current media</label>
+            <p class="text-muted mb-0">Use the file selector above to replace the current product image.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block admin_extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.querySelector('.admin-form');
+    var input = document.getElementById('image_file');
+    var nameInput = document.getElementById('name');
+    var priceInput = document.getElementById('price');
+    var stockInput = document.getElementById('stock');
+    var summaryInput = document.getElementById('description');
+    var hasExistingImage = {{ 'true' if product.image else 'false' }};
+
+    if (!form || !input || !nameInput || !priceInput || !stockInput || !summaryInput) {
+        return;
+    }
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        var errors = [];
+        var nameValue = nameInput.value.trim();
+        var priceValue = parseFloat(priceInput.value);
+        var stockValue = parseInt(stockInput.value, 10);
+        var summaryValue = summaryInput.value.trim();
+
+        if (!nameValue) {
+            errors.push('Product name is required.');
+        } else if (nameValue.length > 35) {
+            errors.push('Product name must not exceed 35 characters.');
+        }
+
+        if ((!input.files || !input.files.length) && !hasExistingImage) {
+            errors.push('Product image is required.');
+        }
+
+        if (!priceInput.value || Number.isNaN(priceValue) || priceValue <= 0) {
+            errors.push('Price must be greater than 0.');
+        }
+
+        if (!stockInput.value || Number.isNaN(stockValue) || stockValue <= 0) {
+            errors.push('Stock must be greater than 0.');
+        }
+
+        if (!summaryValue) {
+            errors.push('Summary is required.');
+        } else if (summaryValue.length > 250) {
+            errors.push('Summary must not exceed 250 characters.');
+        }
+
+        if (errors.length) {
+            alert(errors.join('\n'));
+            return;
+        }
+
+        fetch("{{ url_for('main.admin_check_product_name') }}?name=" + encodeURIComponent(nameValue) + "&exclude_id={{ product.id }}")
+            .then(function (response) { return response.json(); })
+            .then(function (payload) {
+                if (payload.exists) {
+                    alert('Product name already exists.');
+                    return;
+                }
+                form.submit();
+            })
+            .catch(function () {
+                alert('Unable to validate the product name right now.');
+            });
+    });
+});
+</script>
+{% endblock %}

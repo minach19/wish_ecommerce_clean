@@ -1,0 +1,104 @@
+{% extends "admin/base.html" %}
+{% set admin_section = "products" %}
+{% block admin_title %}Admin | Products{% endblock %}
+{% block admin_content %}
+<div class="page-header">
+    <div>
+        <h2 class="mb-0">Products</h2>
+        <small class="text-muted">Manage your catalog and inventory</small>
+    </div>
+    <div class="d-flex align-items-center">
+        <a class="btn btn-primary mr-3" href="{{ url_for('main.admin_add_product') }}">Add product</a>
+        <a class="btn btn-outline logout-btn" href="{{ url_for('main.logout') }}">Logout</a>
+    </div>
+</div>
+
+<div class="card admin-panel border-0">
+    <div class="products-toolbar">
+        <div class="products-toolbar-copy">
+            <h5 class="mb-1">Product catalog</h5>
+            <small>Use SQL-powered filters to find and organize items faster.</small>
+        </div>
+        <form method="get" action="{{ url_for('main.admin_products') }}" class="products-toolbar-form">
+            <div class="products-field">
+                <label for="product-search" class="products-inline-label">Search</label>
+                <div class="products-search-wrap">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        id="product-search"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search by product name"
+                        value="{{ search or '' }}"
+                    >
+                </div>
+            </div>
+            <div class="products-field products-sort-field">
+                <label for="product-sort" class="products-inline-label">Sort by</label>
+                <select id="product-sort" name="sort" class="custom-select">
+                    <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name A-Z</option>
+                    <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Name Z-A</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Lowest price</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Highest price</option>
+                    <option value="stock_asc" {% if sort == 'stock_asc' %}selected{% endif %}>Lowest stock</option>
+                    <option value="stock_desc" {% if sort == 'stock_desc' %}selected{% endif %}>Highest stock</option>
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+                    <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+                </select>
+            </div>
+            <div class="products-toolbar-actions">
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a href="{{ url_for('main.admin_products') }}" class="btn btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 products-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td class="products-id-cell">#{{ product.id }}</td>
+                    <td>
+                        <div class="products-name-cell">
+                            <div class="products-thumb">
+                                <img src="{{ url_for('static', filename=product.image or 'images/product_2.jpg') }}" alt="{{ product.name }}">
+                            </div>
+                            <div>
+                                <strong>{{ product.name }}</strong>
+                                <small>{{ (product.description or 'No summary available.')[:70] }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${{ '%.2f' % product.price }}</td>
+                    <td>
+                        <span class="status-pill {{ 'success' if product.stock > 0 else 'pending' }}">
+                            {{ product.stock }} in stock
+                        </span>
+                    </td>
+                    <td class="text-right">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.admin_edit_product', product_id=product.id) }}">Edit</a>
+                        <form action="{{ url_for('main.admin_delete_product', product_id=product.id) }}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4">No products found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

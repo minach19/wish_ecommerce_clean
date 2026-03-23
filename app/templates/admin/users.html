@@ -1,0 +1,91 @@
+{% extends "admin/base.html" %}
+{% set admin_section = "users" %}
+{% block admin_title %}Admin | Users{% endblock %}
+{% block admin_content %}
+<div class="page-header">
+    <div>
+        <h2 class="mb-0">Users</h2>
+        <small class="text-muted">Manage customers and admin access</small>
+    </div>
+    <div class="d-flex align-items-center">
+        <a class="btn btn-outline logout-btn" href="{{ url_for('main.logout') }}">Logout</a>
+    </div>
+</div>
+<div class="card admin-panel border-0">
+    <div class="products-toolbar users-toolbar">
+        <div class="products-toolbar-copy">
+            <h5 class="mb-1">User directory</h5>
+            <small>Search users and filter by role using database queries.</small>
+        </div>
+        <form method="get" action="{{ url_for('main.admin_users') }}" class="products-toolbar-form users-toolbar-form">
+            <div class="products-field users-inline-field">
+                <label for="user-search" class="products-inline-label">Search</label>
+                <div class="products-search-wrap users-search-wrap">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        id="user-search"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search name or email"
+                        value="{{ search or '' }}"
+                    >
+                </div>
+            </div>
+            <div class="products-field products-sort-field users-inline-field">
+                <label for="user-role" class="products-inline-label">Role</label>
+                <select id="user-role" name="role" class="custom-select">
+                    <option value="all" {% if role == 'all' %}selected{% endif %}>All users</option>
+                    <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admins only</option>
+                    <option value="customer" {% if role == 'customer' %}selected{% endif %}>Customers only</option>
+                </select>
+            </div>
+            <div class="products-toolbar-actions">
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a href="{{ url_for('main.admin_users') }}" class="btn btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <span class="status-pill {{ 'success' if user.is_admin else 'pending' }}">
+                            {{ 'Admin' if user.is_admin else 'Customer' }}
+                        </span>
+                    </td>
+                    <td class="text-right">
+                        <form action="{{ url_for('main.admin_toggle_user_admin', user_id=user.id) }}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                {{ 'Remove admin' if user.is_admin else 'Make admin' }}
+                            </button>
+                        </form>
+                        <form action="{{ url_for('main.admin_delete_user', user_id=user.id) }}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
