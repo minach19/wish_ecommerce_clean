@@ -137,6 +137,7 @@ $(document).ready(function()
 						currentValue = 1;
 					}
 					input.val(currentValue + 1);
+					updateCartTotals();
 				});
 
 				decButton.on('click', function()
@@ -145,15 +146,18 @@ $(document).ready(function()
 					if(isNaN(currentValue) || currentValue <= 1)
 					{
 						input.val(1);
+						updateCartTotals();
 						return;
 					}
 					input.val(currentValue - 1);
+					updateCartTotals();
 				});
 
 				input.on('input', function()
 				{
 					var cleaned = input.val().replace(/[^0-9]/g, '');
 					input.val(cleaned);
+					updateCartTotals();
 				});
 
 				input.on('blur', function()
@@ -163,8 +167,40 @@ $(document).ready(function()
 					{
 						input.val(1);
 					}
+					updateCartTotals();
 				});
 			});
+
+			updateCartTotals();
 		}
+	}
+
+	function updateCartTotals()
+	{
+		var subtotal = 0;
+		var shippingNode = $('[data-cart-shipping]');
+		var shipping = parseFloat(shippingNode.data('cart-shipping')) || 0;
+
+		$('.cart_product').each(function()
+		{
+			var productRow = $(this);
+			var priceNode = productRow.find('.cart_product_price');
+			var totalNode = productRow.find('.cart_product_total');
+			var quantityInput = productRow.find('.quantity_input');
+			var unitPrice = parseFloat(priceNode.data('unit-price')) || 0;
+			var quantity = parseInt(quantityInput.val(), 10);
+
+			if(isNaN(quantity) || quantity < 1)
+			{
+				quantity = 1;
+			}
+
+			var rowTotal = unitPrice * quantity;
+			subtotal += rowTotal;
+			totalNode.text('$' + rowTotal.toFixed(2));
+		});
+
+		$('[data-cart-subtotal]').text('$' + subtotal.toFixed(2));
+		$('[data-cart-total]').text('$' + (subtotal + shipping).toFixed(2));
 	}
 });

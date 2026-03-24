@@ -13,6 +13,17 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/main_styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/responsive.css') }}">
+    <style>
+        .global-flash-container {
+            position: sticky;
+            top: 108px;
+            z-index: 120;
+        }
+
+        .global-flash-container .alert {
+            box-shadow: 0 16px 35px rgba(15, 23, 42, 0.12);
+        }
+    </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -79,8 +90,7 @@
             <ul class="menu_mm">
                 <li class="menu_mm"><a href="{{ url_for('main.home') }}">home</a></li>
                 <li class="menu_mm"><a href="{{ url_for('main.categories') }}">clothes</a></li>
-                <li class="menu_mm"><a href="{{ url_for('main.categories') }}">accessories</a></li>
-                <li class="menu_mm"><a href="{{ url_for('main.categories') }}">lingerie</a></li>
+         
                 <li class="menu_mm"><a href="{{ url_for('main.contact') }}">contact</a></li>
                 <li class="menu_mm"><a href="{{ url_for('main.profile') if current_user else url_for('main.login') }}">{{ 'profile' if current_user else 'login' }}</a></li>
             </ul>
@@ -89,7 +99,7 @@
 
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-    <div class="container mt-3">
+    <div class="container mt-3 global-flash-container">
         {% for category, message in messages %}
         <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
             {{ message }}
@@ -113,8 +123,6 @@
                         <ul>
                             <li><a href="{{ url_for('main.home') }}">home</a></li>
                             <li><a href="{{ url_for('main.categories') }}">clothes</a></li>
-                            <li><a href="{{ url_for('main.categories') }}">accessories</a></li>
-                            <li><a href="{{ url_for('main.categories') }}">lingerie</a></li>
                             <li><a href="{{ url_for('main.contact') }}">contact</a></li>
                         </ul>
                     </nav>

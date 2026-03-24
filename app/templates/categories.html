@@ -41,12 +41,7 @@
                             <div class="cart_num_container"><div class="cart_num_inner"><div class="cart_num">{{ cart_count }}</div></div></div>
                         </div>
                     </a>
-                    <a href="#">
-                        <div class="star">
-                            <img src="{{ url_for('static', filename='images/star.svg') }}" alt="favorites">
-                            <div class="star_num_container"><div class="star_num_inner"><div class="star_num">0</div></div></div>
-                        </div>
-                    </a>
+                    
                     <a href="{{ url_for('main.profile') if current_user else url_for('main.login') }}">
                         <div class="avatar"><img src="{{ url_for('static', filename='images/avatar.svg') }}" alt="profile"></div>
                     </a>
@@ -69,8 +64,7 @@
             <ul class="menu_mm">
                 <li class="menu_mm"><a href="{{ url_for('main.home') }}">home</a></li>
                 <li class="menu_mm"><a href="{{ url_for('main.categories') }}">clothes</a></li>
-                <li class="menu_mm"><a href="{{ url_for('main.categories') }}">accessories</a></li>
-                <li class="menu_mm"><a href="{{ url_for('main.categories') }}">lingerie</a></li>
+             
                 <li class="menu_mm"><a href="{{ url_for('main.contact') }}">contact</a></li>
             </ul>
         </nav>
@@ -106,14 +100,36 @@
                             <div class="sidebar_title">Best Sellers</div>
                             <div class="sidebar_section_content bestsellers_content">
                                 <ul>
-                                    {% for i in range(1,5) %}
+                                    {% for product in best_sellers %}
+                                    {% set raw_best_image = product.image or '' %}
+                                    {% if raw_best_image and (raw_best_image.startswith('http://') or raw_best_image.startswith('https://')) %}
+                                        {% set best_image = raw_best_image %}
+                                    {% else %}
+                                        {% set best_image = url_for('static', filename=raw_best_image or 'images/product_1.jpg') %}
+                                    {% endif %}
                                     <li class="clearfix">
-                                        <div class="best_image"><img src="{{ url_for('static', filename='images/best_' ~ i ~ '.jpg') }}" alt="Best {{ i }}"></div>
+                                        <div class="best_image"><img src="{{ best_image }}" alt="{{ product.name }}"></div>
                                         <div class="best_content">
-                                            <div class="best_title"><a href="{{ url_for('main.product') }}">Blue dress with dots</a></div>
-                                            <div class="best_price">$45</div>
+                                            <div class="best_title"><a href="{{ url_for('main.product', product_id=product.id) }}">{{ product.name }}</a></div>
+                                            <div class="best_price">${{ '%.2f' % product.price }}</div>
                                         </div>
-                                        <div class="best_buy">+</div>
+                                        <button
+                                            type="button"
+                                            class="best_buy js-add-to-cart"
+                                            data-product-id="{{ product.id }}"
+                                            {% if product.stock == 0 %}disabled{% endif %}
+                                            aria-label="{{ 'Add to cart' if product.stock > 0 else 'Product unavailable' }}"
+                                        >
+                                            <i class="fa {{ 'fa-shopping-bag' if product.stock > 0 else 'fa-ban' }}" aria-hidden="true"></i>
+                                            <span class="sr-only">{{ 'Add to cart' if product.stock > 0 else 'Product unavailable' }}</span>
+                                        </button>
+                                    </li>
+                                    {% else %}
+                                    <li class="clearfix">
+                                        <div class="best_content">
+                                            <div class="best_title"><a href="{{ url_for('main.admin_products') }}">No sales yet</a></div>
+                                            <div class="best_price">Add orders to unlock best sellers</div>
+                                        </div>
                                     </li>
                                     {% endfor %}
                                 </ul>
@@ -143,10 +159,6 @@
                 </div>
                 <div class="col-12">
                     <div class="product_sorting clearfix">
-                        <div class="view">
-                            <div class="view_box box_view"><i class="fa fa-th-large" aria-hidden="true"></i></div>
-                            <div class="view_box detail_view"><i class="fa fa-bars" aria-hidden="true"></i></div>
-                        </div>
                         <div class="sorting">
                             <ul class="item_sorting">
                                 <li>
@@ -196,7 +208,7 @@
                                     <div class="product_name"><a href="{{ url_for('main.product', product_id=product.id) }}">{{ product.name }}</a></div>
                                     <div class="product_price">${{ '%.2f' % product.price }}</div>
                                     <div class="product_stock {{ 'in_stock' if product.stock > 0 else 'out_stock' }}">
-                                        {{ 'En stock' if product.stock > 0 else 'Rupture momentanée' }}
+                                        {{ 'In stock' if product.stock > 0 else 'Temporarily unavailable' }}
                                     </div>
                                 </div>
                                 <div class="product_options">
@@ -205,19 +217,18 @@
                                         class="product_buy product_option js-add-to-cart"
                                         data-product-id="{{ product.id }}"
                                         {% if product.stock == 0 %}disabled{% endif %}
-                                        aria-label="{{ 'Ajouter au panier' if product.stock > 0 else 'Produit indisponible' }}"
+                                        aria-label="{{ 'Add to cart' if product.stock > 0 else 'Product unavailable' }}"
                                     >
                                         <i class="fa {{ 'fa-shopping-bag' if product.stock > 0 else 'fa-ban' }}" aria-hidden="true"></i>
-                                        <span class="sr-only">{{ 'Ajouter au panier' if product.stock > 0 else 'Produit indisponible' }}</span>
+                                        <span class="sr-only">{{ 'Add to cart' if product.stock > 0 else 'Product unavailable' }}</span>
                                     </button>
-                                    <div class="product_fav product_option">+</div>
                                 </div>
                             </div>
                         </div>
                         {% endfor %}
                         {% else %}
                         <div class="text-center py-5">
-                            <p>Aucun produit disponible pour le moment. Ajoutez-en depuis votre espace administrateur.</p>
+                            <p>No products are available right now. Add some from your admin dashboard.</p>
                         </div>
                         {% endif %}
                     </div>

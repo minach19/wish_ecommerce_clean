@@ -38,12 +38,7 @@
                             <div class="cart_num_container"><div class="cart_num_inner"><div class="cart_num">1</div></div></div>
                         </div>
                     </a>
-                    <a href="#">
-                        <div class="star">
-                            <img src="{{ url_for('static', filename='images/star.svg') }}" alt="favorites">
-                            <div class="star_num_container"><div class="star_num_inner"><div class="star_num">0</div></div></div>
-                        </div>
-                    </a>
+                    
                     <a href="{{ url_for('main.profile') if current_user else url_for('main.login') }}">
                         <div class="avatar"><img src="{{ url_for('static', filename='images/avatar.svg') }}" alt="profile"></div>
                     </a>
@@ -66,8 +61,7 @@
             <ul class="menu_mm">
                 <li class="menu_mm"><a href="{{ url_for('main.home') }}">home</a></li>
                 <li class="menu_mm"><a href="{{ url_for('main.categories') }}">clothes</a></li>
-                <li class="menu_mm"><a href="{{ url_for('main.categories') }}">accessories</a></li>
-                <li class="menu_mm"><a href="{{ url_for('main.categories') }}">lingerie</a></li>
+             
                 <li class="menu_mm"><a href="{{ url_for('main.contact') }}">contact</a></li>
             </ul>
         </nav>
@@ -94,11 +88,7 @@
         </div>
     </div>
 
-    <div class="map">
-        <div id="google_map" class="google_map">
-            <div class="map_container"><div id="map"></div></div>
-        </div>
-    </div>
+    
 
     <div class="contact">
         <div class="container">
@@ -132,28 +122,16 @@
                         <div class="contact_info_content">
                             <ul>
                                 <li>
-                                    <div class="contact_info_icon"><img src="{{ url_for('static', filename='images/contact_info_1.png') }}" alt="address"></div>
-                                    <div class="contact_info_text">Rosia Road, no67, Gibraltar UK</div>
-                                </li>
-                                <li>
                                     <div class="contact_info_icon"><img src="{{ url_for('static', filename='images/contact_info_2.png') }}" alt="email"></div>
-                                    <div class="contact_info_text">office@yourbusiness.com</div>
+                                    <div class="contact_info_text">Wish@business.com</div>
                                 </li>
                                 <li>
                                     <div class="contact_info_icon"><img src="{{ url_for('static', filename='images/contact_info_3.png') }}" alt="phone"></div>
-                                    <div class="contact_info_text">+45 7703 29293 34</div>
+                                    <div class="contact_info_text">+216 000 000 00</div>
                                 </li>
                             </ul>
                         </div>
-                        <div class="contact_info_social">
-                            <ul>
-                                <li><a href="#"><i class="fa fa-pinterest" aria-hidden="true"></i></a></li>
-                                <li><a href="#"><i class="fa fa-linkedin" aria-hidden="true"></i></a></li>
-                                <li><a href="#"><i class="fa fa-instagram" aria-hidden="true"></i></a></li>
-                                <li><a href="#"><i class="fa fa-reddit-alien" aria-hidden="true"></i></a></li>
-                                <li><a href="#"><i class="fa fa-twitter" aria-hidden="true"></i></a></li>
-                            </ul>
-                        </div>
+
                     </div>
                 </div>
                 <div class="col-lg-7">
@@ -161,11 +139,16 @@
                         <div class="contact_title">faq</div>
                         <div class="faq_content">
                             <div class="accordions">
-                                {% set faqs = [
-                                    {'question': 'Lorem ipsum dolor sit amet, consectetur?', 'answer': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla quis quam ipsum.'},
-                                    {'question': 'Ipsum dolor sit amet, consectetur?', 'answer': 'Pellentesque consequat tellus non tortor tempus, id egestas elit iaculis.'},
-                                    {'question': 'Proin eu dui porta, pretium metus vitae?', 'answer': 'Sed ac mi commodo, pellentesque erat eget, accumsan justo.'}
-                                ] %}
+                               {% set faqs = [
+    {'question': 'What are the delivery times?', 
+     'answer': 'Delivery usually takes between 2 to 5 business days.'},
+
+    {'question': 'What payment methods do you accept?', 
+     'answer': 'We accept credit cards, PayPal, and cash on delivery.'},
+
+    {'question': 'Can I return a product?', 
+     'answer': 'Yes, you can return a product within 7 days after receiving your order.'}
+] %}
                                 {% for faq in faqs %}
                                 <div class="accordion_container{% if loop.last %} active{% endif %}">
                                     <div class="accordion d-flex flex-row align-items-center"><div>{{ faq.question }}</div></div>

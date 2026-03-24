@@ -874,10 +874,17 @@ section
 .product_image
 {
 	width: 100%;
+	height: 380px;
+	overflow: hidden;
+	border-radius: 6px;
+	background: #f6f4f2;
 }
 .product_image img
 {
-	max-width: 100%;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
 }
 .rating
 {
@@ -1254,6 +1261,16 @@ section
 	width: 74px;
 	height: 74px;
 	float: left;
+	overflow: hidden;
+	border-radius: 6px;
+	background: #f6f4f2;
+}
+.best_image img
+{
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
 }
 .best_content
 {
@@ -1288,16 +1305,28 @@ section
 	position: absolute;
 	bottom: 0;
 	right: 0;
-	width: 23px;
-	height: 23px;
+	width: 32px;
+	height: 28px;
 	background: #937c6f;
-	border: solid 1px #dfd8d5;
+	border: none;
+	border-radius: 999px;
 	color: #FFFFFF;
-	font-size: 16px;
-	font-weight: 600;
+	font-size: 12px;
+	font-weight: 700;
 	text-align: center;
-	line-height: 21px;
+	line-height: 28px;
+	padding: 0;
 	cursor: pointer;
+	transition: background 0.2s ease, opacity 0.2s ease;
+}
+.best_buy:hover
+{
+	background: #232323;
+}
+.best_buy:disabled
+{
+	opacity: 0.55;
+	cursor: not-allowed;
 }
 .sidebar_option
 {

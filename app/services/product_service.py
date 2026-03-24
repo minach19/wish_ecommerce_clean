@@ -4,10 +4,27 @@ from app import db
 from app.models.product import Product
 from .validation import validate_product_payload
 from sqlalchemy import func
+from app.models.order_item import OrderItem
 
 
 def list_products() -> List[Product]:
     return Product.query.order_by(Product.name.asc()).all()
+
+
+def list_best_sellers(limit: int = 4) -> List[Product]:
+    ranked_products = (
+        db.session.query(Product)
+        .join(OrderItem, OrderItem.product_id == Product.id)
+        .group_by(Product.id)
+        .order_by(func.sum(OrderItem.quantity).desc(), Product.name.asc())
+        .limit(limit)
+        .all()
+    )
+
+    if ranked_products:
+        return ranked_products
+
+    return Product.query.order_by(Product.id.desc()).limit(limit).all()
 
 
 def list_products_filtered(search: str = "", sort: str = "name_asc") -> List[Product]:

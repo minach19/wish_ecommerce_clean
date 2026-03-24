@@ -64,21 +64,22 @@ def clear_cart(cart_id: int) -> bool:
     return True
 
 
-def add_item(user_id: int, product: Product, quantity: int = 1) -> Cart:
+def add_item(user_id: int, product: Product, quantity: int = 1, size: str = "M") -> Cart:
     cart = get_or_create_cart(user_id)
     quantity = max(1, quantity)
-    cart_item = CartItem.query.filter_by(cart_id=cart.id, product_id=product.id).first()
+    size = (size or "M").strip().upper()[:10] or "M"
+    cart_item = CartItem.query.filter_by(cart_id=cart.id, product_id=product.id, size=size).first()
     if cart_item:
         cart_item.quantity += quantity
     else:
-        cart_item = CartItem(cart_id=cart.id, product_id=product.id, quantity=quantity)
+        cart_item = CartItem(cart_id=cart.id, product_id=product.id, quantity=quantity, size=size)
         db.session.add(cart_item)
     db.session.commit()
     return cart
 
 
-def update_item_quantity(cart_id: int, product_id: int, quantity: int) -> Optional[CartItem]:
-    cart_item = CartItem.query.filter_by(cart_id=cart_id, product_id=product_id).first()
+def update_item_quantity(cart_id: int, cart_item_id: int, quantity: int) -> Optional[CartItem]:
+    cart_item = CartItem.query.filter_by(cart_id=cart_id, id=cart_item_id).first()
     if not cart_item:
         return None
 
@@ -90,8 +91,18 @@ def update_item_quantity(cart_id: int, product_id: int, quantity: int) -> Option
     return cart_item
 
 
-def remove_item(cart_id: int, product_id: int) -> bool:
-    cart_item = CartItem.query.filter_by(cart_id=cart_id, product_id=product_id).first()
+def update_item_size(cart_id: int, cart_item_id: int, size: str) -> Optional[CartItem]:
+    cart_item = CartItem.query.filter_by(cart_id=cart_id, id=cart_item_id).first()
+    if not cart_item:
+        return None
+
+    cart_item.size = (size or "M").strip().upper()[:10] or "M"
+    db.session.commit()
+    return cart_item
+
+
+def remove_item(cart_id: int, cart_item_id: int) -> bool:
+    cart_item = CartItem.query.filter_by(cart_id=cart_id, id=cart_item_id).first()
     if not cart_item:
         return False
 

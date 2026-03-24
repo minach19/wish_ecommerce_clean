@@ -13,12 +13,8 @@
     </div>
 </div>
 
-<div class="card admin-panel border-0">
+<div class="card admin-panel border-0 compact-toolbar-card">
     <div class="products-toolbar">
-        <div class="products-toolbar-copy">
-            <h5 class="mb-1">Product catalog</h5>
-            <small>Use SQL-powered filters to find and organize items faster.</small>
-        </div>
         <form method="get" action="{{ url_for('main.admin_products') }}" class="products-toolbar-form">
             <div class="products-field">
                 <label for="product-search" class="products-inline-label">Search</label>

@@ -11,16 +11,13 @@
         <a class="btn btn-outline logout-btn" href="{{ url_for('main.logout') }}">Logout</a>
     </div>
 </div>
-<div class="card admin-panel border-0">
-    <div class="products-toolbar users-toolbar">
-        <div class="products-toolbar-copy">
-            <h5 class="mb-1">User directory</h5>
-            <small>Search users and filter by role using database queries.</small>
-        </div>
-        <form method="get" action="{{ url_for('main.admin_users') }}" class="products-toolbar-form users-toolbar-form">
-            <div class="products-field users-inline-field">
+
+<div class="card admin-panel border-0 compact-toolbar-card">
+    <div class="products-toolbar">
+        <form method="get" action="{{ url_for('main.admin_users') }}" class="products-toolbar-form">
+            <div class="products-field">
                 <label for="user-search" class="products-inline-label">Search</label>
-                <div class="products-search-wrap users-search-wrap">
+                <div class="products-search-wrap">
                     <i class="fa fa-search" aria-hidden="true"></i>
                     <input
                         type="search"
@@ -32,7 +29,7 @@
                     >
                 </div>
             </div>
-            <div class="products-field products-sort-field users-inline-field">
+            <div class="products-field products-sort-field">
                 <label for="user-role" class="products-inline-label">Role</label>
                 <select id="user-role" name="role" class="custom-select">
                     <option value="all" {% if role == 'all' %}selected{% endif %}>All users</option>
@@ -47,12 +44,11 @@
         </form>
     </div>
     <div class="table-responsive">
-        <table class="table mb-0">
+        <table class="table mb-0 products-table">
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
+                    <th>User</th>
                     <th>Role</th>
                     <th class="text-right">Actions</th>
                 </tr>
@@ -60,9 +56,18 @@
             <tbody>
                 {% for user in users %}
                 <tr>
-                    <td>{{ user.id }}</td>
-                    <td>{{ user.username }}</td>
-                    <td>{{ user.email }}</td>
+                    <td class="products-id-cell">#{{ user.id }}</td>
+                    <td>
+                        <div class="products-name-cell">
+                            <div class="products-thumb d-flex align-items-center justify-content-center">
+                                <strong>{{ user.username[:1].upper() }}</strong>
+                            </div>
+                            <div>
+                                <strong>{{ user.username }}</strong>
+                                <small>{{ user.email }}</small>
+                            </div>
+                        </div>
+                    </td>
                     <td>
                         <span class="status-pill {{ 'success' if user.is_admin else 'pending' }}">
                             {{ 'Admin' if user.is_admin else 'Customer' }}
@@ -81,7 +86,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="5" class="text-center py-4">No users found.</td>
+                    <td colspan="4" class="text-center py-4">No users found.</td>
                 </tr>
                 {% endfor %}
             </tbody>

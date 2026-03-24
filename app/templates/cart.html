@@ -38,12 +38,6 @@
                             <div class="cart_num_container"><div class="cart_num_inner"><div class="cart_num">{{ cart_items|length if cart_items else 0 }}</div></div></div>
                         </div>
                     </a>
-                    <a href="#">
-                        <div class="star">
-                            <img src="{{ url_for('static', filename='images/star.svg') }}" alt="favorites">
-                            <div class="star_num_container"><div class="star_num_inner"><div class="star_num">0</div></div></div>
-                        </div>
-                    </a>
                     <a href="{{ url_for('main.profile') if current_user else url_for('main.login') }}">
                         <div class="avatar"><img src="{{ url_for('static', filename='images/avatar.svg') }}" alt="profile"></div>
                     </a>
@@ -66,8 +60,7 @@
             <ul class="menu_mm">
                 <li class="menu_mm"><a href="{{ url_for('main.home') }}">home</a></li>
                 <li class="menu_mm"><a href="{{ url_for('main.categories') }}">clothes</a></li>
-                <li class="menu_mm"><a href="{{ url_for('main.categories') }}">accessories</a></li>
-                <li class="menu_mm"><a href="{{ url_for('main.categories') }}">lingerie</a></li>
+       
                 <li class="menu_mm"><a href="{{ url_for('main.contact') }}">contact</a></li>
             </ul>
         </nav>
@@ -127,10 +120,18 @@
                                 <div class="cart_product_name"><a href="{{ url_for('main.product', product_id=item.id) if item.id else url_for('main.product') }}">{{ item.name }}</a></div>
                                 <div class="cart_product_info ml-auto">
                                     <div class="cart_product_info_inner d-flex flex-row align-items-center justify-content-md-end justify-content-start">
-                                        <div class="cart_product_price">${{ '%.2f' % item.price }}</div>
+                                        <div class="cart_product_price" data-unit-price="{{ '%.2f' % item.price }}">${{ '%.2f' % item.price }}</div>
                                         <div class="product_quantity_container">
+                                            <div class="cart_product_size mb-2">
+                                                <label for="size_{{ item.cart_item_id }}">Size</label>
+                                                <select id="size_{{ item.cart_item_id }}" name="size_{{ item.cart_item_id }}" class="cart_size_select">
+                                                    {% for size in item.available_sizes %}
+                                                    <option value="{{ size }}" {% if item.size == size %}selected{% endif %}>{{ size }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
                                             <div class="product_quantity clearfix">
-                                                <input type="text" pattern="[0-9]*" name="quantity_{{ item.id }}" value="{{ item.quantity }}" class="quantity_input">
+                                                <input type="text" pattern="[0-9]*" name="quantity_{{ item.cart_item_id }}" value="{{ item.quantity }}" class="quantity_input">
                                                 <div class="quantity_buttons">
                                                     <div class="quantity_inc quantity_control"><i class="fa fa-caret-up" aria-hidden="true"></i></div>
                                                     <div class="quantity_dec quantity_control"><i class="fa fa-caret-down" aria-hidden="true"></i></div>
@@ -139,7 +140,7 @@
                                         </div>
                                         <div class="cart_product_total">${{ '%.2f' % item.total }}</div>
                                         <div class="cart_product_button">
-                                            <button type="submit" class="cart_product_remove" form="cart_update_form" formaction="{{ url_for('main.remove_cart_item', product_id=item.id) }}" formmethod="post">
+                                            <button type="submit" class="cart_product_remove" form="cart_update_form" formaction="{{ url_for('main.remove_cart_item', cart_item_id=item.cart_item_id) }}" formmethod="post">
                                                 <img src="{{ url_for('static', filename='images/trash.png') }}" alt="remove">
                                             </button>
                                         </div>
@@ -182,15 +183,15 @@
                         <ul>
                             <li class="d-flex flex-row align-items-center justify-content-start">
                                 <div class="cart_total_title">Subtotal</div>
-                                <div class="cart_total_price ml-auto">${{ '%.2f' % summary.subtotal }}</div>
+                                <div class="cart_total_price ml-auto" data-cart-subtotal>${{ '%.2f' % summary.subtotal }}</div>
                             </li>
                             <li class="d-flex flex-row align-items-center justify-content-start">
                                 <div class="cart_total_title">Shipping</div>
-                                <div class="cart_total_price ml-auto">${{ '%.2f' % summary.shipping }}</div>
+                                <div class="cart_total_price ml-auto" data-cart-shipping="{{ '%.2f' % summary.shipping }}">${{ '%.2f' % summary.shipping }}</div>
                             </li>
                             <li class="d-flex flex-row align-items-center justify-content-start">
                                 <div class="cart_total_title">Total</div>
-                                <div class="cart_total_price ml-auto">${{ '%.2f' % summary.total }}</div>
+                                <div class="cart_total_price ml-auto" data-cart-total>${{ '%.2f' % summary.total }}</div>
                             </li>
                         </ul>
                         <a href="{{ url_for('main.checkout') }}" class="cart_total_button d-inline-flex align-items-center justify-content-center">proceed to checkout</a>

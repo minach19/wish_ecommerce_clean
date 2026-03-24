@@ -38,12 +38,7 @@
 							<div class="cart_num_container"><div class="cart_num_inner"><div class="cart_num">{{ cart_items|length if cart_items else 0 }}</div></div></div>
 						</div>
 					</a>
-					<a href="#">
-						<div class="star">
-							<img src="{{ url_for('static', filename='images/star.svg') }}" alt="favorites">
-							<div class="star_num_container"><div class="star_num_inner"><div class="star_num">0</div></div></div>
-						</div>
-					</a>
+					
 					<a href="{{ url_for('main.profile') if current_user else url_for('main.login') }}">
 						<div class="avatar"><img src="{{ url_for('static', filename='images/avatar.svg') }}" alt="profile"></div>
 					</a>
@@ -66,8 +61,7 @@
 			<ul class="menu_mm">
 				<li class="menu_mm"><a href="{{ url_for('main.home') }}">home</a></li>
 				<li class="menu_mm"><a href="{{ url_for('main.categories') }}">clothes</a></li>
-				<li class="menu_mm"><a href="{{ url_for('main.categories') }}">accessories</a></li>
-				<li class="menu_mm"><a href="{{ url_for('main.categories') }}">lingerie</a></li>
+	
 				<li class="menu_mm"><a href="{{ url_for('main.contact') }}">contact</a></li>
 			</ul>
 		</nav>
@@ -163,10 +157,59 @@
 			<div class="row cart_extra">
 				<div class="col-lg-6">
 					<div class="cart_coupon">
-						<div class="cart_title">coupon code</div>
-						<form action="#" class="cart_coupon_form d-flex flex-row align-items-start justify-content-start" id="cart_coupon_form">
-							<input type="text" class="cart_coupon_input" placeholder="Coupon code" required>
-							<button class="button_clear cart_button_2">apply coupon</button>
+						<div class="cart_title">Shipping and payment</div>
+						<form action="{{ url_for('main.checkout') }}" method="post" id="checkout_form">
+							<div id="checkout_form_error" class="alert alert-danger d-none" role="alert"></div>
+							<div class="mb-3">
+								<label for="shipping_name" class="d-block mb-2">Full name</label>
+								<input type="text" id="shipping_name" name="shipping_name" class="cart_coupon_input" value="{{ checkout_form.shipping_name }}">
+							</div>
+							<div class="mb-3">
+								<label for="shipping_phone" class="d-block mb-2">Phone number</label>
+								<input type="text" id="shipping_phone" name="shipping_phone" class="cart_coupon_input" value="{{ checkout_form.shipping_phone }}">
+							</div>
+							<div class="mb-3">
+								<label for="shipping_address_line1" class="d-block mb-2">Address</label>
+								<input type="text" id="shipping_address_line1" name="shipping_address_line1" class="cart_coupon_input" value="{{ checkout_form.shipping_address_line1 }}">
+							</div>
+							<div class="mb-3">
+								<label for="shipping_city" class="d-block mb-2">City</label>
+								<input type="text" id="shipping_city" name="shipping_city" class="cart_coupon_input" value="{{ checkout_form.shipping_city }}">
+							</div>
+							<div class="mb-3">
+								<label for="shipping_postal_code" class="d-block mb-2">Postal code</label>
+								<input type="text" id="shipping_postal_code" name="shipping_postal_code" class="cart_coupon_input" value="{{ checkout_form.shipping_postal_code }}">
+							</div>
+							<div class="mb-3">
+								<label for="shipping_country" class="d-block mb-2">Country</label>
+								<select id="shipping_country" name="shipping_country" class="cart_coupon_input">
+									<option value="">Select a country</option>
+									{% for country in checkout_countries %}
+									<option value="{{ country }}" {% if checkout_form.shipping_country == country %}selected{% endif %}>{{ country }}</option>
+									{% endfor %}
+								</select>
+							</div>
+							<div class="mb-3">
+								<label for="shipping_method" class="d-block mb-2">Shipping method</label>
+								<select id="shipping_method" name="shipping_method" class="cart_coupon_input">
+									{% for method_value, method_label in shipping_methods %}
+									<option value="{{ method_value }}" {% if checkout_form.shipping_method == method_value %}selected{% endif %}>{{ method_label }}</option>
+									{% endfor %}
+								</select>
+							</div>
+							<div class="mb-3">
+								<label for="payment_method" class="d-block mb-2">Payment method</label>
+								<select id="payment_method" name="payment_method" class="cart_coupon_input">
+									{% for method_value, method_label in payment_methods %}
+									<option value="{{ method_value }}" {% if checkout_form.payment_method == method_value %}selected{% endif %}>{{ method_label }}</option>
+									{% endfor %}
+								</select>
+							</div>
+							<div class="mb-3 text-muted small">Payment is collected in cash at delivery.</div>
+							<div class="mb-0">
+								<label for="delivery_notes" class="d-block mb-2">Delivery notes</label>
+								<textarea id="delivery_notes" name="delivery_notes" class="cart_coupon_input" rows="4">{{ checkout_form.delivery_notes }}</textarea>
+							</div>
 						</form>
 					</div>
 				</div>
@@ -188,9 +231,8 @@
 								<div class="cart_total_price ml-auto">${{ '%.2f' % summary.total }}</div>
 							</li>
 						</ul>
-						<form action="{{ url_for('main.checkout') }}" method="post">
-							<button type="submit" class="cart_total_button">confirm order</button>
-						</form>
+						<div class="mb-3 text-muted small">Orders are shipped to the selected address and paid in cash on delivery.</div>
+						<button type="submit" form="checkout_form" class="cart_total_button">Place order</button>
 					</div>
 				</div>
 			</div>
@@ -279,5 +321,74 @@
 <script src="{{ url_for('static', filename='plugins/easing/easing.js') }}"></script>
 <script src="{{ url_for('static', filename='plugins/parallax-js-master/parallax.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/checkout_custom.js') }}"></script>
+<script>
+	(function () {
+		var form = document.getElementById('checkout_form');
+		var errorBox = document.getElementById('checkout_form_error');
+		if (!form || !errorBox) {
+			return;
+		}
+
+		function showError(message) {
+			errorBox.textContent = message;
+			errorBox.classList.remove('d-none');
+		}
+
+		function clearError() {
+			errorBox.textContent = '';
+			errorBox.classList.add('d-none');
+		}
+
+		form.addEventListener('submit', function (event) {
+			clearError();
+
+			var shippingName = document.getElementById('shipping_name').value.trim();
+			var shippingPhone = document.getElementById('shipping_phone').value.trim();
+			var shippingAddress = document.getElementById('shipping_address_line1').value.trim();
+			var shippingCity = document.getElementById('shipping_city').value.trim();
+			var shippingPostalCode = document.getElementById('shipping_postal_code').value.trim();
+			var shippingCountry = document.getElementById('shipping_country').value.trim();
+			var shippingMethod = document.getElementById('shipping_method').value.trim();
+			var paymentMethod = document.getElementById('payment_method').value.trim();
+			var deliveryNotes = document.getElementById('delivery_notes').value.trim();
+			var phoneDigits = shippingPhone.replace(/\D/g, '');
+
+			if (!shippingName || !shippingPhone || !shippingAddress || !shippingCity || !shippingPostalCode || !shippingCountry || !shippingMethod || !paymentMethod) {
+				event.preventDefault();
+				showError('Please complete all required fields.');
+				return;
+			}
+
+			if (shippingName.length < 2 || shippingName.length > 30) {
+				event.preventDefault();
+				showError('Full name must be between 2 and 30 characters.');
+				return;
+			}
+
+			if (phoneDigits.length !== 8) {
+				event.preventDefault();
+				showError('Phone number must contain exactly 8 digits.');
+				return;
+			}
+
+			if (shippingAddress.length < 10 || shippingAddress.length > 50) {
+				event.preventDefault();
+				showError('Address must be between 10 and 50 characters.');
+				return;
+			}
+
+			if (shippingCity.length < 2 || shippingCity.length > 20) {
+				event.preventDefault();
+				showError('City must be between 2 and 20 characters.');
+				return;
+			}
+
+			if (deliveryNotes.length > 250) {
+				event.preventDefault();
+				showError('Delivery notes cannot exceed 250 characters.');
+			}
+		});
+	})();
+</script>
 </body>
 </html>

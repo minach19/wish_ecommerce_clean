@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Wish | Nouveautés{% endblock %}
+{% block title %}Wish | New Arrivals{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/bootstrap4/bootstrap.min.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='plugins/font-awesome-4.7.0/css/font-awesome.min.css') }}">
@@ -25,11 +25,11 @@
                 <div class="home_slider_background" style="background-image:url({{ hero_image }})"></div>
                 <div class="home_slider_content">
                     <div class="home_slider_content_inner">
-                        <div class="home_slider_subtitle">Disponible dès maintenant</div>
+                        <div class="home_slider_subtitle">Available now</div>
                         <div class="home_slider_title">{{ product.name }}</div>
                         <div class="home_slider_price">${{ '%.2f' % product.price }}</div>
                         <div class="button home_slider_button">
-                            <a href="{{ url_for('main.product', product_id=product.id) }}">Voir le produit</a>
+                            <a href="{{ url_for('main.product', product_id=product.id) }}">View product</a>
                         </div>
                     </div>
                 </div>
@@ -40,8 +40,8 @@
                 <div class="home_slider_background" style="background-image:url({{ url_for('static', filename='images/home_slider_1.jpg') }})"></div>
                 <div class="home_slider_content">
                     <div class="home_slider_content_inner">
-                        <div class="home_slider_subtitle">Catalogue en préparation</div>
-                        <div class="home_slider_title">Ajoutez votre premier produit</div>
+                        <div class="home_slider_subtitle">Catalog coming soon</div>
+                        <div class="home_slider_title">Add your first product</div>
                     </div>
                 </div>
             </div>
@@ -56,8 +56,8 @@
         <div class="row">
             <div class="col">
                 <div class="section_title_container text-center">
-                    <div class="section_subtitle">la sélection Wish</div>
-                    <div class="section_title">Nouveaux produits</div>
+                    <div class="section_subtitle">the Wish edit</div>
+                    <div class="section_title">New arrivals</div>
                 </div>
             </div>
         </div>
@@ -80,7 +80,7 @@
                             <div class="product_name"><a href="{{ url_for('main.product', product_id=product.id) }}">{{ product.name }}</a></div>
                             <div class="product_price">${{ '%.2f' % product.price }}</div>
                             <div class="product_stock {{ 'in_stock' if product.stock > 0 else 'out_stock' }}">
-                                {{ 'En stock' if product.stock > 0 else 'Rupture momentanée' }}
+                                {{ 'In stock' if product.stock > 0 else 'Temporarily unavailable' }}
                             </div>
                         </div>
                         <div class="product_actions">
@@ -89,10 +89,10 @@
                                 class="product_buy js-add-to-cart"
                                 data-product-id="{{ product.id }}"
                                 {% if product.stock == 0 %}disabled{% endif %}
-                                aria-label="{{ 'Ajouter au panier' if product.stock > 0 else 'Produit indisponible' }}"
+                                aria-label="{{ 'Add to cart' if product.stock > 0 else 'Product unavailable' }}"
                             >
                                 <i class="fa {{ 'fa-shopping-bag' if product.stock > 0 else 'fa-ban' }}" aria-hidden="true"></i>
-                                <span class="sr-only">{{ 'Ajouter au panier' if product.stock > 0 else 'Produit indisponible' }}</span>
+                                <span class="sr-only">{{ 'Add to cart' if product.stock > 0 else 'Product unavailable' }}</span>
                             </button>
                         </div>
                     </div>
@@ -103,7 +103,7 @@
         {% else %}
         <div class="row">
             <div class="col text-center">
-                <p>Aucun produit n'est enregistré pour le moment. Ajoutez-en depuis votre espace admin.</p>
+                <p>No products are available yet. Add some from your admin dashboard.</p>
             </div>
         </div>
         {% endif %}

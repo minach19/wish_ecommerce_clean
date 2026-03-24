@@ -199,10 +199,10 @@ body.admin-body-light .sidebar a:hover {
 
 .products-toolbar {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
-    gap: 1.25rem;
-    padding: 1.4rem 1.5rem 1.2rem;
+    gap: 0.9rem;
+    padding: 1rem 1.25rem;
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
@@ -217,7 +217,7 @@ body.admin-body-light .sidebar a:hover {
 .products-toolbar-form {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.55rem;
     flex-wrap: wrap;
 }
 
@@ -225,7 +225,7 @@ body.admin-body-light .sidebar a:hover {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
 }
 
 .products-field label {
@@ -239,12 +239,13 @@ body.admin-body-light .sidebar a:hover {
 }
 
 .products-inline-label {
-    min-width: 66px;
+    min-width: 54px;
+    font-size: 0.68rem;
 }
 
 .products-search-wrap {
     position: relative;
-    min-width: 240px;
+    min-width: 200px;
 }
 
 .products-search-wrap i {
@@ -257,38 +258,39 @@ body.admin-body-light .sidebar a:hover {
 
 .products-search-wrap .form-control,
 .products-sort-field .custom-select {
-    height: 40px;
-    border-radius: 10px;
+    height: 36px;
+    border-radius: 9px;
     border: 1px solid rgba(0, 0, 0, 0.1);
     box-shadow: none;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
 }
 
 .products-search-wrap .form-control {
-    padding-left: 38px;
+    padding-left: 34px;
 }
 
 .products-sort-field {
-    min-width: 190px;
+    min-width: 165px;
 }
 
 .products-toolbar-actions {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
 }
 
 .products-toolbar-actions .btn {
-    min-height: 40px;
-    padding: 0.55rem 1.2rem;
-}
-
-.users-toolbar {
-    margin-bottom: 0;
+    min-height: 36px;
+    padding: 0.42rem 0.95rem;
+    font-size: 0.88rem;
 }
 
 .users-search-wrap {
-    min-width: 250px;
+    min-width: 210px;
+}
+
+.compact-toolbar-card .table-responsive {
+    padding-top: 0.2rem;
 }
 
 .products-table td,

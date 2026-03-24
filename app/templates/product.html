@@ -43,8 +43,7 @@
                 <ul>
                     <li><a href="{{ url_for('main.home') }}">home</a></li>
                     <li><a href="{{ url_for('main.categories') }}">clothes</a></li>
-                    <li><a href="{{ url_for('main.categories') }}">accessories</a></li>
-                    <li><a href="{{ url_for('main.categories') }}">lingerie</a></li>
+                    
                     <li><a href="{{ url_for('main.contact') }}">contact</a></li>
                 </ul>
             </nav>
@@ -64,12 +63,7 @@
                             </div>
                         </div>
                     </a>
-                    <a href="#">
-                        <div class="star">
-                            <img src="{{ url_for('static', filename='images/star.svg') }}" alt="favorites">
-                            <div class="star_num_container"><div class="star_num_inner"><div class="star_num">0</div></div></div>
-                        </div>
-                    </a>
+                  
                     <a href="{{ url_for('main.profile') if current_user else url_for('main.login') }}">
                         <div class="avatar"><img src="{{ url_for('static', filename='images/avatar.svg') }}" alt="profile"></div>
                     </a>
@@ -187,10 +181,10 @@
                                     class="cart_icon_button js-add-to-cart"
                                     data-product-id="{{ product.id }}"
                                     {% if not product.in_stock %}disabled{% endif %}
-                                    aria-label="{{ 'Ajouter au panier' if product.in_stock else 'Produit indisponible' }}"
+                                    aria-label="{{ 'Add to cart' if product.in_stock else 'Product unavailable' }}"
                                 >
                                     <i class="fa {{ 'fa-shopping-bag' if product.in_stock else 'fa-ban' }}" aria-hidden="true"></i>
-                                    <span class="sr-only">{{ 'Ajouter au panier' if product.in_stock else 'Produit indisponible' }}</span>
+                                    <span class="sr-only">{{ 'Add to cart' if product.in_stock else 'Product unavailable' }}</span>
                                 </button>
                             </div>
                         </div>
@@ -282,8 +276,7 @@
                         <ul>
                             <li><a href="{{ url_for('main.home') }}">home</a></li>
                             <li><a href="{{ url_for('main.categories') }}">clothes</a></li>
-                            <li><a href="{{ url_for('main.categories') }}">accessories</a></li>
-                            <li><a href="{{ url_for('main.categories') }}">lingerie</a></li>
+                           
                             <li><a href="{{ url_for('main.contact') }}">contact</a></li>
                         </ul>
                     </nav>

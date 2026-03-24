@@ -1,7 +1,9 @@
 import os
 import secrets
+import smtplib
 import uuid
 from datetime import datetime
+from email.message import EmailMessage
 from typing import Dict, List, Optional, Tuple, TYPE_CHECKING
 
 from flask import (
@@ -46,6 +48,23 @@ main_bp = Blueprint("main", __name__)
 SHIPPING_FLAT_FEE = 5.0
 RESET_TOKEN_MAX_AGE = 3600  # 1 hour
 ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+AVAILABLE_PRODUCT_SIZES = ["XS", "S", "M", "L", "XL"]
+CHECKOUT_COUNTRIES = [
+    "France",
+    "Belgium",
+    "Germany",
+    "Italy",
+    "Spain",
+    "Netherlands",
+    "Luxembourg",
+    "Switzerland",
+    "United Kingdom",
+    "United States",
+    "Canada",
+    "Morocco",
+    "Algeria",
+    "Tunisia",
+]
 
 
 def _resolve_media_path(path: Optional[str], default: str) -> str:
@@ -152,6 +171,44 @@ def _get_serializer() -> URLSafeTimedSerializer:
     return URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
 
 
+def _send_email(*, to_email: str, subject: str, text_body: str, html_body: Optional[str] = None) -> bool:
+    mail_server = current_app.config.get("MAIL_SERVER")
+    mail_port = current_app.config.get("MAIL_PORT")
+    mail_username = current_app.config.get("MAIL_USERNAME")
+    mail_password = current_app.config.get("MAIL_PASSWORD")
+    mail_sender = current_app.config.get("MAIL_DEFAULT_SENDER") or mail_username
+
+    if not mail_server or not mail_sender:
+        current_app.logger.warning("Mail server is not configured. Email to %s was not sent.", to_email)
+        return False
+
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = mail_sender
+    message["To"] = to_email
+    message.set_content(text_body)
+
+    if html_body:
+        message.add_alternative(html_body, subtype="html")
+
+    try:
+        if current_app.config.get("MAIL_USE_SSL"):
+            server = smtplib.SMTP_SSL(mail_server, mail_port, timeout=20)
+        else:
+            server = smtplib.SMTP(mail_server, mail_port, timeout=20)
+
+        with server:
+            if current_app.config.get("MAIL_USE_TLS") and not current_app.config.get("MAIL_USE_SSL"):
+                server.starttls()
+            if mail_username:
+                server.login(mail_username, mail_password)
+            server.send_message(message)
+        return True
+    except Exception:
+        current_app.logger.exception("Unable to send email to %s", to_email)
+        return False
+
+
 def _generate_reset_token(email: str) -> str:
     serializer = _get_serializer()
     return serializer.dumps(email, salt=current_app.config["SECURITY_PASSWORD_SALT"])
@@ -184,6 +241,9 @@ def _build_cart_projection(cart: "Cart") -> Tuple[List[Dict[str, object]], Dict[
                 "price": price,
                 "quantity": item.quantity,
                 "total": total,
+                "cart_item_id": item.id,
+                "size": getattr(item, "size", "M") or "M",
+                "available_sizes": AVAILABLE_PRODUCT_SIZES,
                 "image": product.image if product and product.image else "images/cart_product_1.jpg",
             }
         )
@@ -191,6 +251,76 @@ def _build_cart_projection(cart: "Cart") -> Tuple[List[Dict[str, object]], Dict[
     shipping = SHIPPING_FLAT_FEE if subtotal else 0.0
     summary = {"subtotal": subtotal, "shipping": shipping, "total": subtotal + shipping}
     return cart_items, summary
+
+
+def _default_checkout_form(user: "User") -> Dict[str, str]:
+    return {
+        "shipping_name": user.username or "",
+        "shipping_phone": "",
+        "shipping_address_line1": "",
+        "shipping_city": "",
+        "shipping_postal_code": "",
+        "shipping_country": "",
+        "shipping_method": "standard",
+        "payment_method": "cash_on_delivery",
+        "delivery_notes": "",
+    }
+
+
+def _build_checkout_form(form_source, user: "User") -> Dict[str, str]:
+    defaults = _default_checkout_form(user)
+    return {
+        key: (form_source.get(key, defaults[key]) or "").strip()
+        for key in defaults
+    }
+
+
+def _validate_checkout_form(form_data: Dict[str, str]) -> Optional[str]:
+    required_fields = [
+        "shipping_name",
+        "shipping_phone",
+        "shipping_address_line1",
+        "shipping_city",
+        "shipping_postal_code",
+        "shipping_country",
+        "shipping_method",
+        "payment_method",
+    ]
+    missing = [field for field in required_fields if not form_data.get(field)]
+    if missing:
+        return "Please complete all required payment and shipping fields."
+
+    valid_shipping_methods = {value for value, _ in order_service.SHIPPING_METHODS}
+    if form_data["shipping_method"] not in valid_shipping_methods:
+        return "Please choose a valid shipping method."
+
+    valid_payment_methods = {value for value, _ in order_service.PAYMENT_METHODS}
+    if form_data["payment_method"] not in valid_payment_methods:
+        return "Please choose a valid payment method."
+
+    name_length = len(form_data["shipping_name"])
+    if name_length < 2 or name_length > 30:
+        return "Full name must be between 2 and 30 characters."
+
+    phone_digits = "".join(char for char in form_data["shipping_phone"] if char.isdigit())
+    if len(phone_digits) != 8:
+        return "Phone number must contain exactly 8 digits."
+
+    address_length = len(form_data["shipping_address_line1"])
+    if address_length < 10 or address_length > 50:
+        return "Address must be between 10 and 50 characters."
+
+    city_length = len(form_data["shipping_city"])
+    if city_length < 2 or city_length > 20:
+        return "City must be between 2 and 20 characters."
+
+    if form_data["shipping_country"] not in CHECKOUT_COUNTRIES:
+        return "Please select a valid country."
+
+    if len(form_data["delivery_notes"]) > 250:
+        return "Delivery notes cannot exceed 250 characters."
+
+    return None
 
 
 def _serialize_order(order: "Order") -> Dict[str, str]:
@@ -245,7 +375,8 @@ def home():
 @main_bp.route("/categories")
 def categories():
     products = product_service.list_products()
-    return render_template("categories.html", products=products)
+    best_sellers = product_service.list_best_sellers()
+    return render_template("categories.html", products=products, best_sellers=best_sellers)
 
 
 @main_bp.route("/cart")
@@ -275,15 +406,19 @@ def update_cart():
 
     updated = False
     for item in list(cart_obj.items):
-        field_name = f"quantity_{item.product_id}"
+        field_name = f"quantity_{item.id}"
+        size_field_name = f"size_{item.id}"
         raw_quantity = request.form.get(field_name)
+        raw_size = request.form.get(size_field_name)
         if raw_quantity is None:
             continue
         try:
             quantity = int(raw_quantity)
         except (TypeError, ValueError):
             quantity = item.quantity
-        cart_service.update_item_quantity(cart_obj.id, item.product_id, max(0, quantity))
+        cart_service.update_item_quantity(cart_obj.id, item.id, max(0, quantity))
+        if raw_size in AVAILABLE_PRODUCT_SIZES:
+            cart_service.update_item_size(cart_obj.id, item.id, raw_size)
         updated = True
 
     if updated:
@@ -307,8 +442,8 @@ def clear_cart():
     return redirect(url_for("main.cart"))
 
 
-@main_bp.route("/cart/remove/<int:product_id>", methods=["POST"])
-def remove_cart_item(product_id: int):
+@main_bp.route("/cart/remove/<int:cart_item_id>", methods=["POST"])
+def remove_cart_item(cart_item_id: int):
     user, response = _get_user_or_redirect()
     if response:
         return response
@@ -318,7 +453,7 @@ def remove_cart_item(product_id: int):
         flash("Your cart is empty.", "info")
         return redirect(url_for("main.cart"))
 
-    removed = cart_service.remove_item(cart_obj.id, product_id)
+    removed = cart_service.remove_item(cart_obj.id, cart_item_id)
     flash("Item removed from cart." if removed else "Item not found in your cart.", "success" if removed else "warning")
     return redirect(url_for("main.cart"))
 
@@ -359,12 +494,16 @@ def add_cart_item():
         return jsonify({"message": "Produit introuvable."}), 404
 
     quantity = payload.get("quantity", 1)
+    size = (payload.get("size") or "M").strip().upper()
     try:
         quantity = int(quantity)
     except (TypeError, ValueError):
         quantity = 1
 
-    cart_service.add_item(user.id, product, quantity)
+    if size not in AVAILABLE_PRODUCT_SIZES:
+        size = "M"
+
+    cart_service.add_item(user.id, product, quantity, size=size)
     updated_cart = cart_service.get_cart_by_user(user.id)
     count = cart_service.cart_item_count(updated_cart)
     return jsonify({"message": "Produit ajouté au panier.", "cart_count": count})
@@ -381,11 +520,29 @@ def checkout():
         flash("Your cart is empty.", "info")
         return redirect(url_for("main.cart"))
 
+    checkout_form = _default_checkout_form(user)
+
     if request.method == "POST":
         cart_items, summary = _build_cart_projection(cart_obj)
         if not cart_items:
             flash("Your cart is empty.", "info")
             return redirect(url_for("main.cart"))
+
+        checkout_form = _build_checkout_form(request.form, user)
+        validation_error = _validate_checkout_form(checkout_form)
+        if validation_error:
+            flash(validation_error, "danger")
+            return render_template(
+                "checkout.html",
+                cart_items=cart_items,
+                cart_summary=summary,
+                checkout_form=checkout_form,
+                checkout_countries=CHECKOUT_COUNTRIES,
+                payment_methods=order_service.PAYMENT_METHODS,
+                shipping_methods=order_service.SHIPPING_METHODS,
+            ), 400
+
+        payment_status = "Pending"
 
         try:
             order = Order(
@@ -393,6 +550,21 @@ def checkout():
                 total_price=summary["total"],
                 date=datetime.utcnow(),
                 status="Awaiting Shipment",
+                payment_method=checkout_form["payment_method"],
+                payment_status=payment_status,
+                payment_reference=None,
+                card_holder_name=None,
+                card_brand=None,
+                card_last4=None,
+                shipping_method=checkout_form["shipping_method"],
+                shipping_name=checkout_form["shipping_name"],
+                shipping_phone=checkout_form["shipping_phone"],
+                shipping_address_line1=checkout_form["shipping_address_line1"],
+                shipping_address_line2=None,
+                shipping_city=checkout_form["shipping_city"],
+                shipping_postal_code=checkout_form["shipping_postal_code"],
+                shipping_country=checkout_form["shipping_country"],
+                delivery_notes=checkout_form["delivery_notes"] or None,
             )
             db.session.add(order)
             db.session.flush()
@@ -410,6 +582,7 @@ def checkout():
                         product_id=product.id,
                         quantity=item.quantity,
                         price=unit_price,
+                        size=getattr(item, "size", "M") or "M",
                     )
                 )
                 purchase_history_service.create_entry(
@@ -419,7 +592,7 @@ def checkout():
                     quantity=item.quantity,
                     unit_price=unit_price,
                     total_price=total_price,
-                    status="Paid",
+                    status=order.status or "Awaiting Shipment",
                     purchased_at=order.date,
                     commit=False,
                 )
@@ -436,7 +609,15 @@ def checkout():
         return redirect(url_for("main.profile"))
 
     cart_items, summary = _build_cart_projection(cart_obj)
-    return render_template("checkout.html", cart_items=cart_items, cart_summary=summary)
+    return render_template(
+        "checkout.html",
+        cart_items=cart_items,
+        cart_summary=summary,
+        checkout_form=checkout_form,
+        checkout_countries=CHECKOUT_COUNTRIES,
+        payment_methods=order_service.PAYMENT_METHODS,
+        shipping_methods=order_service.SHIPPING_METHODS,
+    )
 
 
 @main_bp.route("/product", defaults={"product_id": None})
@@ -902,8 +1083,23 @@ def forgot_password():
 
     token = _generate_reset_token(email)
     reset_url = url_for("main.reset_password", token=token, _external=True)
-    current_app.logger.info("Password reset link for %s: %s", email, reset_url)
-    flash("Un lien de réinitialisation a été envoyé (voir logs en dev).", "info")
+    email_sent = _send_email(
+        to_email=email,
+        subject="Wish password reset",
+        text_body=(
+            "We received a request to reset your password.\n\n"
+            f"Use this link to create a new password:\n{reset_url}\n\n"
+            "If you did not request this change, you can ignore this email."
+        ),
+        html_body=(
+            "<p>We received a request to reset your password.</p>"
+            f"<p><a href=\"{reset_url}\">Click here to create a new password</a></p>"
+            "<p>If you did not request this change, you can ignore this email.</p>"
+        ),
+    )
+    if not email_sent:
+        current_app.logger.info("Password reset link for %s: %s", email, reset_url)
+    flash("A password reset link has been sent.", "info")
     return redirect(url_for("main.login"))
 
 
