@@ -219,6 +219,45 @@ If `FLASK_SSL_ADHOC=true`, the app starts with local HTTPS enabled and is typica
 https://127.0.0.1:5000
 ```
 
+## Deploying to Heroku
+
+This project is prepared for Heroku with:
+
+- [Procfile](/c:/Users/Lenovo/Documents/Ecommerce_Flask/Procfile)
+- [wsgi.py](/c:/Users/Lenovo/Documents/Ecommerce_Flask/wsgi.py)
+- [release_tasks.py](/c:/Users/Lenovo/Documents/Ecommerce_Flask/release_tasks.py)
+- Gunicorn in [requirements.txt](/c:/Users/Lenovo/Documents/Ecommerce_Flask/requirements.txt)
+- Python version pinned in [.python-version](/c:/Users/Lenovo/Documents/Ecommerce_Flask/.python-version)
+
+Typical deployment steps:
+
+```bash
+heroku login
+heroku create your-app-name
+heroku addons:create heroku-postgresql:essential-0
+heroku config:set SECRET_KEY=your-secret-key
+heroku config:set SECURITY_PASSWORD_SALT=your-password-salt
+heroku config:set FORCE_HTTPS=true
+heroku config:set FLASK_SSL_ADHOC=false
+git push heroku main
+```
+
+Optional config vars depending on your setup:
+
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `MAIL_SERVER`
+- `MAIL_PORT`
+- `MAIL_USE_TLS`
+- `MAIL_USE_SSL`
+- `MAIL_USERNAME`
+- `MAIL_PASSWORD`
+- `MAIL_DEFAULT_SENDER`
+- `RATELIMIT_STORAGE_URI`
+- `LOG_LEVEL`
+
+Because the app includes a `release` process in the `Procfile`, database migrations run automatically on each Heroku deploy.
+
 ## Admin Access
 
 The application supports admin access through the `is_admin` flag on users. The back office is available at:
