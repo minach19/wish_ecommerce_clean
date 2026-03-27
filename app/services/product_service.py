@@ -50,7 +50,7 @@ def list_products_filtered(search: str = "", sort: str = "name_asc") -> List[Pro
 
 
 def get_product(product_id: int) -> Optional[Product]:
-    return Product.query.get(product_id)
+    return db.session.get(Product, product_id)
 
 
 def find_product_by_name(name: str, *, exclude_id: Optional[int] = None) -> Optional[Product]:

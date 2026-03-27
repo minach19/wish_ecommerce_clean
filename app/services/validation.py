@@ -7,10 +7,28 @@ from typing import Any, Dict, Iterable
 
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_PASSWORD_NUMBER_RE = re.compile(r"\d")
+_PASSWORD_SPECIAL_RE = re.compile(r"[^A-Za-z0-9]")
 
 
 class ValidationError(ValueError):
     """Raised when user input fails validation."""
+
+
+def validate_strong_password(password: str) -> None:
+    password = str(password or "")
+    if len(password) < 6:
+        raise ValidationError(
+            "Password must be at least 6 characters long and include at least one number and one special character."
+        )
+    if not _PASSWORD_NUMBER_RE.search(password):
+        raise ValidationError(
+            "Password must be at least 6 characters long and include at least one number and one special character."
+        )
+    if not _PASSWORD_SPECIAL_RE.search(password):
+        raise ValidationError(
+            "Password must be at least 6 characters long and include at least one number and one special character."
+        )
 
 
 def _require_fields(data: Dict[str, Any], fields: Iterable[str]) -> None:
@@ -86,15 +104,14 @@ def validate_user_payload(
 
     if "password" in data and data["password"]:
         password = str(data["password"])
-        if len(password) < 8:
-            raise ValidationError("Password must contain at least 8 characters.")
+        if ":" not in password:
+            validate_strong_password(password)
         payload["password"] = password
 
     return payload
 
 
 def validate_password_confirmation(password: str, confirmation: str) -> None:
-    if len(password or "") < 8:
-        raise ValidationError("Password must contain at least 8 characters.")
+    validate_strong_password(password)
     if password != confirmation:
         raise ValidationError("Passwords do not match.")

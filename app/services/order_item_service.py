@@ -12,7 +12,7 @@ def list_order_items(order_id: Optional[int] = None) -> List[OrderItem]:
 
 
 def get_order_item(order_item_id: int) -> Optional[OrderItem]:
-    return OrderItem.query.get(order_item_id)
+    return db.session.get(OrderItem, order_item_id)
 
 
 def create_order_item(data: Dict[str, Any]) -> OrderItem:

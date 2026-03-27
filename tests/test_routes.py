@@ -84,7 +84,8 @@ def test_profile_update_changes_personal_information(auth_client, app, sample_us
     assert response.headers['Location'].endswith('/profile')
 
     with app.app_context():
-        refreshed_user = type(sample_user).query.get(sample_user.id)
+        from app import db
+        refreshed_user = db.session.get(type(sample_user), sample_user.id)
         assert refreshed_user.username == 'Sara Smith'
         assert refreshed_user.email == 'sara@example.com'
 
@@ -138,7 +139,8 @@ def test_admin_can_promote_user(app, admin_client, sample_user):
     assert response.status_code == 302
 
     with app.app_context():
-        refreshed_user = type(sample_user).query.get(sample_user.id)
+        from app import db
+        refreshed_user = db.session.get(type(sample_user), sample_user.id)
         assert refreshed_user.is_admin is True
 
 
@@ -158,5 +160,6 @@ def test_admin_can_update_order_status(app, admin_client, sample_user):
     assert response.status_code == 302
 
     with app.app_context():
-        refreshed_order = Order.query.get(order_id)
+        from app import db
+        refreshed_order = db.session.get(Order, order_id)
         assert refreshed_order.status == 'Shipped'

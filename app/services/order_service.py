@@ -38,7 +38,7 @@ def list_orders_for_user(user_id: int) -> List[Order]:
 
 
 def get_order(order_id: int) -> Optional[Order]:
-    return Order.query.get(order_id)
+    return db.session.get(Order, order_id)
 
 
 def create_order(data: Dict[str, Any]) -> Order:

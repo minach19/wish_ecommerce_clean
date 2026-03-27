@@ -32,7 +32,7 @@ def list_users_filtered(search: str = "", role: str = "all") -> List[User]:
 
 
 def get_user(user_id: int) -> Optional[User]:
-    return User.query.get(user_id)
+    return db.session.get(User, user_id)
 
 
 def find_user_by_username(username: str) -> Optional[User]:

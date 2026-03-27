@@ -12,7 +12,7 @@ def list_cart_items(cart_id: Optional[int] = None) -> List[CartItem]:
 
 
 def get_cart_item(cart_item_id: int) -> Optional[CartItem]:
-    return CartItem.query.get(cart_item_id)
+    return db.session.get(CartItem, cart_item_id)
 
 
 def create_cart_item(data: Dict[str, Any]) -> CartItem:

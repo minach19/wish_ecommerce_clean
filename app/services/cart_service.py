@@ -11,7 +11,7 @@ def list_carts() -> List[Cart]:
 
 
 def get_cart(cart_id: int) -> Optional[Cart]:
-    return Cart.query.get(cart_id)
+    return db.session.get(Cart, cart_id)
 
 
 def get_cart_by_user(user_id: int) -> Optional[Cart]:

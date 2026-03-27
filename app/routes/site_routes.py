@@ -24,7 +24,7 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
-from app import db, oauth
+from app import db, limiter, oauth
 from app.services import (
     cart_service,
     order_service,
@@ -474,6 +474,7 @@ def apply_coupon():
 
 
 @main_bp.route("/cart/items", methods=["POST"])
+@limiter.limit("20 per minute")
 def add_cart_item():
     user = _current_user()
     if not user:
@@ -517,6 +518,7 @@ def checkout():
 
     cart_obj = cart_service.get_cart_by_user(user.id)
     if not cart_obj:
+        current_app.logger.info("Checkout blocked: empty cart for user_id=%s", user.id)
         flash("Your cart is empty.", "info")
         return redirect(url_for("main.cart"))
 
@@ -525,12 +527,14 @@ def checkout():
     if request.method == "POST":
         cart_items, summary = _build_cart_projection(cart_obj)
         if not cart_items:
+            current_app.logger.info("Checkout blocked after POST: empty cart for user_id=%s", user.id)
             flash("Your cart is empty.", "info")
             return redirect(url_for("main.cart"))
 
         checkout_form = _build_checkout_form(request.form, user)
         validation_error = _validate_checkout_form(checkout_form)
         if validation_error:
+            current_app.logger.warning("Checkout validation failed for user_id=%s: %s", user.id, validation_error)
             flash(validation_error, "danger")
             return render_template(
                 "checkout.html",
@@ -602,9 +606,19 @@ def checkout():
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
+            current_app.logger.exception("Checkout failed for user_id=%s", user.id)
             flash("Unable to complete checkout right now. Please try again.", "danger")
             return redirect(url_for("main.checkout"))
 
+        current_app.logger.info(
+            "Checkout succeeded for user_id=%s order_id=%s total=%.2f items=%s shipping_method=%s payment_method=%s",
+            user.id,
+            order.id,
+            summary["total"],
+            len(cart_items),
+            checkout_form["shipping_method"],
+            checkout_form["payment_method"],
+        )
         flash("Your order has been confirmed.", "success")
         return redirect(url_for("main.profile"))
 
@@ -669,6 +683,7 @@ def contact():
 
 
 @main_bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def login():
     if request.method == "GET":
         return render_template("login.html")
@@ -676,6 +691,7 @@ def login():
     form = request.form
     error = _validate_required_fields(form, ["email", "password"])
     if error:
+        current_app.logger.warning("Login validation failed: missing fields")
         flash(error, "danger")
         return render_template("login.html"), 400
 
@@ -683,12 +699,14 @@ def login():
     password = form["password"]
     user = user_service.find_user_by_email(email)
     if not user or not _passwords_match(user.password, password):
+        current_app.logger.warning("Login failed for email=%s", email)
         flash("Incorrect email or password.", "danger")
         return render_template("login.html"), 400
 
     session["user_id"] = user.id
     is_admin = bool(getattr(user, "is_admin", False) or email.endswith("@wish.test"))
     session["is_admin"] = is_admin
+    current_app.logger.info("Login succeeded for user_id=%s email=%s admin=%s", user.id, email, is_admin)
     flash("Welcome back!", "success")
     return _post_login_redirect(is_admin)
 
@@ -755,6 +773,7 @@ def update_profile():
 
 
 @main_bp.route("/register", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])
 def register():
     if request.method == "GET":
         return render_template("register.html")
@@ -762,15 +781,20 @@ def register():
     form = request.form
     error = _validate_required_fields(form, ["full_name", "email", "password", "confirm_password"])
     if error:
+        current_app.logger.warning("Register validation failed: missing fields")
         flash(error, "danger")
         return render_template("register.html"), 400
 
-    if form["password"] != form["confirm_password"]:
-        flash("Passwords do not match.", "danger")
+    try:
+        validate_password_confirmation(form["password"], form["confirm_password"])
+    except ValidationError as exc:
+        current_app.logger.warning("Register password validation failed for email=%s", _normalize_email(form.get("email", "")))
+        flash(str(exc), "danger")
         return render_template("register.html"), 400
 
     email = _normalize_email(form["email"])
     if user_service.find_user_by_email(email):
+        current_app.logger.warning("Register failed: duplicate email=%s", email)
         flash("An account with this email already exists.", "warning")
         return render_template("register.html"), 400
 
@@ -783,17 +807,21 @@ def register():
                 "email": email,
                 "password": hashed_password,
                 "is_admin": is_admin,
-            }
+            },
+            require_password=False,
         )
     except ValidationError as exc:
+        current_app.logger.warning("Register failed validation for email=%s: %s", email, exc)
         flash(str(exc), "danger")
         return render_template("register.html"), 400
     except IntegrityError:
         db.session.rollback()
+        current_app.logger.exception("Register failed integrity error for email=%s", email)
         flash("Unable to create the account right now. Please try again.", "danger")
         return render_template("register.html"), 400
     session["user_id"] = user.id
     session["is_admin"] = bool(getattr(user, "is_admin", False) or is_admin)
+    current_app.logger.info("Register succeeded for user_id=%s email=%s admin=%s", user.id, email, session["is_admin"])
     flash("Account created successfully.", "success")
     return _post_login_redirect(session["is_admin"])
 
@@ -1067,6 +1095,7 @@ def google_callback():
 
 
 @main_bp.route("/forgot-password", methods=["GET", "POST"])
+@limiter.limit("5 per hour", methods=["POST"])
 def forgot_password():
     if request.method == "GET":
         return render_template("forgot_password.html")
